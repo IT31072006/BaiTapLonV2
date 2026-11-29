@@ -46,12 +46,12 @@ fig.patch.set_facecolor('#F8FAFC')
 
 # Remote Web Server
 ax.add_patch(patches.FancyBboxPatch((0.5, 3.4), 3.4, 1.4, boxstyle='round,pad=0.15', facecolor='#091E42', edgecolor='#0C66E4', lw=2.5))
-ax.text(2.2, 4.25, 'MÁY CHỦ WEB TỪ XA\nHTTP / NGINX / GITHUB CDN', color='#FFFFFF', ha='center', va='center', fontsize=12, fontweight='bold')
+ax.text(2.2, 4.25, 'REMOTE WEB SERVER\nHTTP / NGINX / GITHUB CDN', color='#FFFFFF', ha='center', va='center', fontsize=12, fontweight='bold')
 ax.text(2.2, 3.75, 'Header: Accept-Ranges: bytes', color='#38BDF8', ha='center', va='center', fontsize=11, fontweight='bold')
 
 # File on Server
 ax.add_patch(patches.Rectangle((0.5, 1.0), 3.4, 1.7, facecolor='#FFFFFF', edgecolor='#64748B', lw=2))
-ax.text(2.2, 2.35, 'Tệp Dữ Liệu Gốc (100 MB)', color='#0F172A', ha='center', va='center', fontsize=12, fontweight='bold')
+ax.text(2.2, 2.35, 'Source File on Server (100 MB)', color='#0F172A', ha='center', va='center', fontsize=12, fontweight='bold')
 colors = ['#0284C7', '#16A34A', '#D97706', '#DB2777']
 bg_colors = ['#E0F2FE', '#DCFCE7', '#FEF3C7', '#FCE7F3']
 for i in range(4):
@@ -89,7 +89,7 @@ fig.patch.set_facecolor('#F8FAFC')
 
 # Producers Column
 ax.add_patch(patches.FancyBboxPatch((0.3, 0.5), 2.7, 4.4, boxstyle='round,pad=0.15', facecolor='#EFF6FF', edgecolor='#2563EB', lw=2))
-ax.text(1.65, 4.55, 'NETWORK PRODUCERS\n(4 Luồng Tải Mạng)', color='#1E40AF', ha='center', va='center', fontsize=12, fontweight='bold')
+ax.text(1.65, 4.55, 'NETWORK PRODUCERS\n(4 Download Threads)', color='#1E40AF', ha='center', va='center', fontsize=12, fontweight='bold')
 for i in range(4):
     ax.add_patch(patches.FancyBboxPatch((0.5, 3.4 - i*0.9), 2.3, 0.68, boxstyle='round,pad=0.08', facecolor='#FFFFFF', edgecolor='#3B82F6', lw=1.8))
     ax.text(1.65, 3.82 - i*0.9, f'Producer #{i+1}', color='#1D4ED8', ha='center', va='center', fontsize=11, fontweight='bold')
@@ -101,16 +101,16 @@ ax.text(5.1, 4.55, 'RAM BOUNDED BUFFER\n(32 Slots Circular Map)', color='#92400E
 for i in range(4):
     ax.add_patch(patches.Rectangle((3.75, 3.55 - i*0.55), 2.7, 0.45, facecolor='#FFFFFF', edgecolor='#B45309', lw=1.2))
     ax.text(5.1, 3.77 - i*0.55, f'Slot [{i}]: 64KB Chunk Buffer', color='#78350F', ha='center', va='center', fontsize=10.5, fontweight='bold')
-ax.text(5.1, 1.65, '... (Tổng cộng 32 Slots = 2.0 MB) ...', color='#92400E', ha='center', va='center', fontsize=10, fontstyle='italic')
+ax.text(5.1, 1.65, '... (Total 32 Slots = 2.0 MB) ...', color='#92400E', ha='center', va='center', fontsize=10, fontstyle='italic')
 
 # Sync Primitives Badge
 ax.add_patch(patches.FancyBboxPatch((3.7, 0.65), 2.8, 0.8, boxstyle='round,pad=0.08', facecolor='#FDE68A', edgecolor='#B45309', lw=1.8))
-ax.text(5.1, 1.15, 'ĐỒNG BỘ HÓA ĐỘC QUYỀN', color='#78350F', ha='center', va='center', fontsize=10.5, fontweight='bold')
+ax.text(5.1, 1.15, 'MUTUAL EXCLUSION & SYNC', color='#78350F', ha='center', va='center', fontsize=10.5, fontweight='bold')
 ax.text(5.1, 0.85, 'sem_empty / sem_full / Mutex', color='#92400E', ha='center', va='center', fontsize=10, fontweight='bold')
 
 # Consumers Column
 ax.add_patch(patches.FancyBboxPatch((7.2, 2.2), 2.5, 2.7, boxstyle='round,pad=0.15', facecolor='#F0FDF4', edgecolor='#16A34A', lw=2))
-ax.text(8.45, 4.55, 'STORAGE CONSUMERS\n(2 Luồng Ghi Đĩa)', color='#166534', ha='center', va='center', fontsize=12, fontweight='bold')
+ax.text(8.45, 4.55, 'STORAGE CONSUMERS\n(2 Disk Write Threads)', color='#166534', ha='center', va='center', fontsize=12, fontweight='bold')
 for i in range(2):
     ax.add_patch(patches.FancyBboxPatch((7.4, 3.4 - i*1.0), 2.1, 0.75, boxstyle='round,pad=0.08', facecolor='#FFFFFF', edgecolor='#15803D', lw=1.8))
     ax.text(8.45, 3.85 - i*1.0, f'Consumer #{i+1}', color='#15803D', ha='center', va='center', fontsize=11, fontweight='bold')
@@ -118,8 +118,8 @@ for i in range(2):
 
 # Disk Box
 ax.add_patch(patches.FancyBboxPatch((7.2, 0.5), 2.5, 1.3, boxstyle='round,pad=0.12', facecolor='#F1F5F9', edgecolor='#475569', lw=2))
-ax.text(8.45, 1.3, 'Ổ ĐĨA ĐÍCH (NVMe/SSD)', color='#0F172A', ha='center', va='center', fontsize=11.5, fontweight='bold')
-ax.text(8.45, 0.9, 'Tệp Đích Hoàn Chỉnh\n(Xác thực mã SHA-256)', color='#334155', ha='center', va='center', fontsize=9.5)
+ax.text(8.45, 1.3, 'TARGET STORAGE (NVMe/SSD)', color='#0F172A', ha='center', va='center', fontsize=10.5, fontweight='bold')
+ax.text(8.45, 0.9, 'Assembled Output File\n(SHA-256 Verified)', color='#334155', ha='center', va='center', fontsize=9.5)
 
 # Connecting Arrows
 ax.annotate('', xy=(3.5, 2.9), xytext=(3.0, 2.9), arrowprops=dict(arrowstyle='->', color='#2563EB', lw=3.5))
@@ -145,19 +145,19 @@ for ax in (ax1, ax2):
 fig.patch.set_facecolor('#F8FAFC')
 
 # Left: Safe Sync
-ax1.set_title('CHẾ ĐỘ CÓ KHÓA (SAFE SYNCHRONIZED)', fontsize=13, fontweight='bold', color='#166534', pad=14)
+ax1.set_title('SYNCHRONIZED MODE (SAFE SYNC)', fontsize=13, fontweight='bold', color='#166534', pad=14)
 
 ax1.add_patch(patches.FancyBboxPatch((0.4, 3.3), 3.2, 1.0, boxstyle='round,pad=0.1', facecolor='#DCFCE7', edgecolor='#16A34A', lw=2))
-ax1.text(2.0, 3.95, 'BẢO VỆ BẰNG KHÓA', color='#14532D', ha='center', va='center', fontsize=12, fontweight='bold')
-ax1.text(2.0, 3.55, 'sem_wait() + Mutex Lock\nTruy cập RAM tuần tự', color='#166534', ha='center', va='center', fontsize=10.5)
+ax1.text(2.0, 3.95, 'LOCK PROTECTION', color='#14532D', ha='center', va='center', fontsize=12, fontweight='bold')
+ax1.text(2.0, 3.55, 'sem_wait() + Mutex Lock\nSequential RAM Buffer Access', color='#166534', ha='center', va='center', fontsize=10.5)
 
 ax1.add_patch(patches.FancyBboxPatch((0.4, 1.9), 3.2, 1.0, boxstyle='round,pad=0.1', facecolor='#EFF6FF', edgecolor='#2563EB', lw=2))
-ax1.text(2.0, 2.55, 'VÙNG TRANH CHẤP AN TOÀN', color='#1E40AF', ha='center', va='center', fontsize=12, fontweight='bold')
-ax1.text(2.0, 2.15, 'Mỗi slot chỉ 1 luồng can thiệp\n0 biến cố va chạm (0 Collisions)', color='#1E3A8A', ha='center', va='center', fontsize=10)
+ax1.text(2.0, 2.55, 'SAFE CRITICAL SECTION', color='#1E40AF', ha='center', va='center', fontsize=12, fontweight='bold')
+ax1.text(2.0, 2.15, '1 Thread per Slot at a Time\n0 Overwrite Collisions', color='#1E3A8A', ha='center', va='center', fontsize=10)
 
 ax1.add_patch(patches.FancyBboxPatch((0.4, 0.4), 3.2, 1.1, boxstyle='round,pad=0.1', facecolor='#DCFCE7', edgecolor='#16A34A', lw=2.5))
-ax1.text(2.0, 1.1, 'KẾT QUẢ: TOÀN VẸN 100%', color='#14532D', ha='center', va='center', fontsize=13, fontweight='bold')
-ax1.text(2.0, 0.65, 'Mã SHA-256 Khớp Hoàn Toàn\n256/256 Khối Đĩa Ghi Đúng', color='#15803D', ha='center', va='center', fontsize=11, fontweight='bold')
+ax1.text(2.0, 1.1, 'RESULT: 100% INTEGRITY', color='#14532D', ha='center', va='center', fontsize=13, fontweight='bold')
+ax1.text(2.0, 0.65, 'SHA-256 Checksum Matches\n256/256 Disk Blocks Valid', color='#15803D', ha='center', va='center', fontsize=11, fontweight='bold')
 
 ax1.annotate('', xy=(2.0, 2.9), xytext=(2.0, 3.3), arrowprops=dict(arrowstyle='->', color='#16A34A', lw=3))
 ax1.annotate('', xy=(2.0, 1.5), xytext=(2.0, 1.9), arrowprops=dict(arrowstyle='->', color='#16A34A', lw=3))
@@ -166,19 +166,19 @@ ax1.set_ylim(0.2, 4.6)
 ax1.axis('off')
 
 # Right: Race Condition
-ax2.set_title('CHẾ ĐỘ KHÔNG KHÓA (RACE CONDITION)', fontsize=13, fontweight='bold', color='#991B1B', pad=14)
+ax2.set_title('UNSYNCHRONIZED MODE (RACE)', fontsize=13, fontweight='bold', color='#991B1B', pad=14)
 
 ax2.add_patch(patches.FancyBboxPatch((0.4, 3.3), 3.2, 1.0, boxstyle='round,pad=0.1', facecolor='#FEE2E2', edgecolor='#DC2626', lw=2))
-ax2.text(2.0, 3.95, 'BỎ QUA TOÀN BỘ KHÓA', color='#7F1D1D', ha='center', va='center', fontsize=12, fontweight='bold')
-ax2.text(2.0, 3.55, 'Không Semaphore, Không Mutex\nCác luồng tự do chen lấn', color='#991B1B', ha='center', va='center', fontsize=10.5)
+ax2.text(2.0, 3.95, 'BYPASS ALL LOCKS', color='#7F1D1D', ha='center', va='center', fontsize=12, fontweight='bold')
+ax2.text(2.0, 3.55, 'No Semaphore, No Mutex\nUncontrolled Thread Contention', color='#991B1B', ha='center', va='center', fontsize=10.5)
 
 ax2.add_patch(patches.FancyBboxPatch((0.4, 1.9), 3.2, 1.0, boxstyle='round,pad=0.1', facecolor='#FEF2F2', edgecolor='#EF4444', lw=2.5, ls='--'))
-ax2.text(2.0, 2.55, 'XUNG ĐỘT GHI ĐÈ (OVERWRITE)', color='#B91C1C', ha='center', va='center', fontsize=12, fontweight='bold')
-ax2.text(2.0, 2.15, 'Nhiều luồng ghi đè cùng 1 slot RAM\nLàm mất dữ liệu các chunk khác', color='#991B1B', ha='center', va='center', fontsize=10)
+ax2.text(2.0, 2.55, 'MEMORY OVERWRITE CONFLICT', color='#B91C1C', ha='center', va='center', fontsize=11.5, fontweight='bold')
+ax2.text(2.0, 2.15, 'Threads Overwrite Same Slot\nCorrupting Neighboring Chunks', color='#991B1B', ha='center', va='center', fontsize=10)
 
 ax2.add_patch(patches.FancyBboxPatch((0.4, 0.4), 3.2, 1.1, boxstyle='round,pad=0.1', facecolor='#FEE2E2', edgecolor='#DC2626', lw=2.5))
-ax2.text(2.0, 1.1, 'KẾT QUẢ: HỎNG DỮ LIỆU!', color='#7F1D1D', ha='center', va='center', fontsize=13, fontweight='bold')
-ax2.text(2.0, 0.65, 'MÃ HASH SHA-256 BỊ SAI LỆCH\nTệp Tin Bị Lỗi (Corrupted File)', color='#991B1B', ha='center', va='center', fontsize=11, fontweight='bold')
+ax2.text(2.0, 1.1, 'RESULT: DATA CORRUPTION!', color='#7F1D1D', ha='center', va='center', fontsize=12.5, fontweight='bold')
+ax2.text(2.0, 0.65, 'SHA-256 CHECKSUM MISMATCH\nOutput File Corrupted', color='#991B1B', ha='center', va='center', fontsize=11, fontweight='bold')
 
 ax2.annotate('', xy=(2.0, 2.9), xytext=(2.0, 3.3), arrowprops=dict(arrowstyle='->', color='#DC2626', lw=3))
 ax2.annotate('', xy=(2.0, 1.5), xytext=(2.0, 1.9), arrowprops=dict(arrowstyle='->', color='#DC2626', lw=3))
@@ -190,5 +190,36 @@ plt.tight_layout()
 plt.savefig('assets/presentation_images/fig_race_condition.png', bbox_inches='tight')
 plt.close()
 print("Saved fig_race_condition.png")
+
+# -------------------------------------------------------------
+# 5. GENERATE HIGH-RES ENGLISH TEST DATASETS CARD (Slide 10 - Fig 3.2)
+# -------------------------------------------------------------
+print("Generating high-res fig_test_datasets.png...")
+fig, ax = plt.subplots(figsize=(7.2, 2.6), dpi=300)
+ax.set_facecolor('#FFFFFF')
+fig.patch.set_facecolor('#FFFFFF')
+
+ax.add_patch(patches.FancyBboxPatch((0.1, 0.1), 7.0, 2.4, boxstyle='round,pad=0.05', facecolor='#F8FAFC', edgecolor='#CBD5E1', lw=1.5))
+ax.text(0.3, 2.22, 'VERIFIED HTTP RANGE TEST DATASETS (Accept-Ranges: bytes)', color='#0F172A', fontsize=10.5, fontweight='bold')
+
+datasets = [
+    ('1. Local Loopback Server', '16 MB (Offline Test)', '127.0.0.1 HTTP Range Server + Auto SHA-256', '#16A34A', '#DCFCE7'),
+    ('2. Small CDN Package', '~13 MB (Notepad++ v8.7.5)', 'github.com/.../npp.8.7.5.portable.x64.zip', '#0C66E4', '#EFF6FF'),
+    ('3. Medium CDN Package', '~145 MB (PortableGit)', 'github.com/.../PortableGit-2.47.1-64-bit.zip', '#D97706', '#FEF3C7'),
+]
+
+for idx, (title, size, url, col, bg) in enumerate(datasets):
+    y = 1.62 - idx * 0.68
+    ax.add_patch(patches.FancyBboxPatch((0.28, y), 6.64, 0.52, boxstyle='round,pad=0.04', facecolor=bg, edgecolor=col, lw=1.4))
+    ax.text(0.45, y + 0.33, f'{title}  [{size}]', color=col, fontsize=9.8, fontweight='bold', va='center')
+    ax.text(0.45, y + 0.12, url, color='#334155', fontsize=8.8, family='monospace', va='center')
+
+ax.set_xlim(0, 7.2)
+ax.set_ylim(0, 2.6)
+ax.axis('off')
+plt.tight_layout()
+plt.savefig('assets/presentation_images/fig_test_datasets.png', bbox_inches='tight')
+plt.close()
+print("Saved fig_test_datasets.png")
 
 print("All high-res diagrams and cropped screenshots generated successfully!")

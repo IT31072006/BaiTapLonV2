@@ -79,258 +79,258 @@ def main():
     prs = pptx.Presentation(TEMPLATE_PATH)
     
     # -------------------------------------------------------------
-    # SLIDE 1: BÌA ĐỀ TÀI (NGƯỜI 1)
+    # SLIDE 1: TITLE SLIDE (PRESENTER 1)
     # -------------------------------------------------------------
     s1 = prs.slides[0]
-    update_subshape_text(s1.shapes[1].shapes[1], "BÀI TẬP LỚN LẬP TRÌNH HỆ THỐNG LINUX")
-    update_subshape_text(s1.shapes[2].shapes[1], "HỆ THỐNG TẢI FILE ĐA LUỒNG")
-    update_subshape_text(s1.shapes[3].shapes[1], "HTTP Range Requests, Circular Bounded Buffer & Đồng Bộ Hóa POSIX")
-    update_subshape_text(s1.shapes[4].shapes[1], "Trực quan hóa Bộ nhớ GTK3, Kiểm toán SHA-256 & Đấu trường Benchmark")
-    update_subshape_text(s1.shapes[5].shapes[1], "Khoa Công Nghệ Thông Tin // Nhóm Sinh Viên Thực Hiện - 11/2026")
+    update_subshape_text(s1.shapes[1].shapes[1], "LINUX SYSTEM PROGRAMMING FINAL PROJECT")
+    update_subshape_text(s1.shapes[2].shapes[1], "MULTI-THREADED FILE DOWNLOADER", size_override=34)
+    update_subshape_text(s1.shapes[3].shapes[1], "HTTP Range Requests, Bounded Buffer & POSIX Synchronization", size_override=21)
+    update_subshape_text(s1.shapes[4].shapes[1], "GTK3 Memory Visualizer, SHA-256 Audit & Concurrency Benchmark Arena")
+    update_subshape_text(s1.shapes[5].shapes[1], "Faculty of Information Technology // Group Presentation - 11/2026")
     
     # -------------------------------------------------------------
-    # SLIDE 2: MỤC LỤC BÁO CÁO (NGƯỜI 1)
+    # SLIDE 2: PRESENTATION AGENDA (PRESENTER 1)
     # -------------------------------------------------------------
     s2 = prs.slides[1]
-    update_subshape_text(s2.shapes[1].shapes[1], "MỤC LỤC BÁO CÁO (AGENDA)")
+    update_subshape_text(s2.shapes[1].shapes[1], "PRESENTATION AGENDA")
     # 01
-    update_subshape_text(s2.shapes[3].shapes[1], "BỐI CẢNH VÀ MỤC TIÊU")
-    update_subshape_text(s2.shapes[4].shapes[1], "Bài toán tải phân đoạn HTTP Range & giải quyết nghẽn I/O trên Linux.")
+    update_subshape_text(s2.shapes[3].shapes[1], "CONTEXT & OBJECTIVES")
+    update_subshape_text(s2.shapes[4].shapes[1], "HTTP Range segmented downloading & resolving I/O bottlenecks on Linux.")
     # 02
-    update_subshape_text(s2.shapes[6].shapes[1], "CƠ CHẾ ĐỒNG BỘ HĐH")
-    update_subshape_text(s2.shapes[7].shapes[1], "POSIX Threads, Semaphores, Mutex & mô hình Bounded Buffer.")
+    update_subshape_text(s2.shapes[6].shapes[1], "OS SYNCHRONIZATION")
+    update_subshape_text(s2.shapes[7].shapes[1], "POSIX Threads, Semaphores, Mutex & the Bounded Buffer problem.")
     # 03
-    update_subshape_text(s2.shapes[9].shapes[1], "KIẾN TRÚC VÀ GIAO THỨC CHUNK")
-    update_subshape_text(s2.shapes[10].shapes[1], "Mô hình Producer-Consumer đa luồng, Header 64KB & pwrite64().")
+    update_subshape_text(s2.shapes[9].shapes[1], "ARCHITECTURE & CHUNKS")
+    update_subshape_text(s2.shapes[10].shapes[1], "Multi-threaded Producer-Consumer model, 64KB chunk headers & pwrite64().")
     # 04
-    update_subshape_text(s2.shapes[12].shapes[1], "TRẠM ĐIỀU KHIỂN GTK3")
-    update_subshape_text(s2.shapes[13].shapes[1], "Giao diện Jira SaaS hiện đại, biểu đồ thời gian thực & Tooltip RAM.")
+    update_subshape_text(s2.shapes[12].shapes[1], "GTK3 WORKSTATION UI")
+    update_subshape_text(s2.shapes[13].shapes[1], "Modern Jira SaaS interface, real-time dual-channel chart & RAM tooltips.")
     # 05
-    update_subshape_text(s2.shapes[15].shapes[1], "THỬ NGHIỆM & BENCHMARK")
-    update_subshape_text(s2.shapes[16].shapes[1], "Đấu trường so sánh trực tiếp: Chế độ Có khóa vs Xung đột Race Condition.")
+    update_subshape_text(s2.shapes[15].shapes[1], "EXPERIMENTS & BENCHMARK")
+    update_subshape_text(s2.shapes[16].shapes[1], "Head-to-head Benchmark Arena: Synchronized Mode vs. Race Condition.")
     # 06
-    update_subshape_text(s2.shapes[18].shapes[1], "KẾT LUẬN & HƯỚNG PHÁT TRIỂN")
-    update_subshape_text(s2.shapes[19].shapes[1], "Tổng kết kiểm toán SHA-256, bài học kinh nghiệm và nâng cấp tương lai.")
+    update_subshape_text(s2.shapes[18].shapes[1], "CONCLUSION & ROADMAP")
+    update_subshape_text(s2.shapes[19].shapes[1], "SHA-256 integrity results, key takeaways & future improvements.")
     
     # -------------------------------------------------------------
-    # SLIDE 3: BỐI CẢNH & HTTP RANGE (NGƯỜI 1)
+    # SLIDE 3: CONTEXT & HTTP RANGE (PRESENTER 1)
     # -------------------------------------------------------------
     s3 = prs.slides[2]
-    update_subshape_text(s3.shapes[1].shapes[1], "Bối cảnh và Động lực Đề tài")
-    update_subshape_text(s3.shapes[2].shapes[1], "Khai thác tối đa băng thông mạng và năng lực xử lý đa luồng trên Linux.")
+    update_subshape_text(s3.shapes[1].shapes[1], "Project Context and Motivation")
+    update_subshape_text(s3.shapes[2].shapes[1], "Maximizing network bandwidth and multi-core concurrency on Linux.")
     # Card 1
-    update_subshape_text(s3.shapes[5].shapes[1], "Tải đơn luồng truyền thống")
-    update_subshape_text(s3.shapes[6].shapes[1], "Thắt cổ chai băng thông mạng, lãng phí tài nguyên CPU đa nhân và dễ gián đoạn.")
+    update_subshape_text(s3.shapes[5].shapes[1], "Traditional Single-Thread Download")
+    update_subshape_text(s3.shapes[6].shapes[1], "Suffers from network bottlenecks, underutilized multi-core CPUs, and fragile transfers.")
     # Card 2
-    update_subshape_text(s3.shapes[9].shapes[1], "Giải pháp HTTP Range Request")
-    update_subshape_text(s3.shapes[10].shapes[1], "Tách file thành nhiều dải byte độc lập, gửi đồng thời qua nhiều kết nối song song.")
+    update_subshape_text(s3.shapes[9].shapes[1], "HTTP Range Request Solution")
+    update_subshape_text(s3.shapes[10].shapes[1], "Splits files into independent byte ranges fetched across parallel connections.")
     # Card 3
-    update_subshape_text(s3.shapes[13].shapes[1], "Thách thức Đồng bộ Bounded Buffer")
-    update_subshape_text(s3.shapes[14].shapes[1], "Nhiều luồng ghi/đọc đồng thời đòi hỏi cơ chế Semaphore và Mutex để tránh hỏng dữ liệu.")
+    update_subshape_text(s3.shapes[13].shapes[1], "Bounded Buffer Sync Challenge")
+    update_subshape_text(s3.shapes[14].shapes[1], "Concurrent writes require Semaphores and Mutexes to prevent data corruption.")
     # Caption & Image
-    update_subshape_text(s3.shapes[17].shapes[1], "Figure 1.1. Cơ chế phân đoạn dải byte HTTP Range và tải song song")
+    update_subshape_text(s3.shapes[17].shapes[1], "Figure 1.1. HTTP Range byte-range segmentation and parallel downloading")
     replace_shape_image(s3, s3.shapes[16], 'assets/presentation_images/fig_http_range.png')
 
     # -------------------------------------------------------------
-    # SLIDE 4: NỀN TẢNG LÝ THUYẾT ĐỒNG BỘ HĐH (NGƯỜI 1)
+    # SLIDE 4: OS SYNCHRONIZATION FOUNDATIONS (PRESENTER 1)
     # -------------------------------------------------------------
     s4 = prs.slides[3]
-    update_subshape_text(s4.shapes[1].shapes[1], "Nền tảng Đồng bộ Hóa Hệ Điều Hành")
-    update_subshape_text(s4.shapes[2].shapes[1], "Nhân Linux quản lý luồng POSIX và điều phối tài nguyên bằng Semaphore và Mutex.")
+    update_subshape_text(s4.shapes[1].shapes[1], "OS Synchronization Foundations")
+    update_subshape_text(s4.shapes[2].shapes[1], "Linux kernel manages POSIX threads and coordinates shared resources with Semaphores and Mutexes.")
     # Box 1
     update_subshape_text(s4.shapes[5].shapes[1], "pthread_create & Join")
-    update_subshape_text(s4.shapes[6].shapes[1], "Khởi tạo và quản lý vòng đời các luồng tải mạng (Producers) và luồng ghi đĩa (Consumers).")
+    update_subshape_text(s4.shapes[6].shapes[1], "Creates and manages the lifecycle of network Producers and disk-writing Consumers.")
     # Box 2
     update_subshape_text(s4.shapes[9].shapes[1], "sem_empty & sem_full")
-    update_subshape_text(s4.shapes[10].shapes[1], "Hai Semaphore đếm điều phối giới hạn 32 slots của Bounded Buffer, chặn Producer khi RAM đầy.")
+    update_subshape_text(s4.shapes[10].shapes[1], "Counting Semaphores coordinate the 32-slot Bounded Buffer, blocking Producers when full.")
     # Box 3
     update_subshape_text(s4.shapes[13].shapes[1], "pthread_mutex_t")
-    update_subshape_text(s4.shapes[14].shapes[1], "Khóa loại trừ tương hỗ bảo vệ con trỏ mảng vòng head và tail trong vùng tranh chấp (Critical Section).")
+    update_subshape_text(s4.shapes[14].shapes[1], "Mutual exclusion lock protecting circular array head and tail pointers in the Critical Section.")
     # Box 4
-    update_subshape_text(s4.shapes[17].shapes[1], "Direct I/O pwrite64()")
-    update_subshape_text(s4.shapes[18].shapes[1], "Ghi trực tiếp từng block 64KB vào offset tuyệt đối trên tệp đích mà không cần nối tệp tuần tự.")
+    update_subshape_text(s4.shapes[17].shapes[1], "Direct I/O via pwrite64()")
+    update_subshape_text(s4.shapes[18].shapes[1], "Writes each 64KB block directly at its absolute file offset without sequential concatenation.")
 
     # -------------------------------------------------------------
-    # SLIDE 5: KIẾN TRÚC MÔ HÌNH PRODUCER-CONSUMER (NGƯỜI 2)
+    # SLIDE 5: PRODUCER-CONSUMER ARCHITECTURE (PRESENTER 2)
     # -------------------------------------------------------------
     s5 = prs.slides[4]
-    update_subshape_text(s5.shapes[1].shapes[1], "Kiến trúc Hệ thống và Phân tầng Module")
-    update_subshape_text(s5.shapes[2].shapes[1], "Mô hình Producer-Consumer đồng bộ kết nối hạ tầng mạng với hệ thống tệp đĩa cứng.")
+    update_subshape_text(s5.shapes[1].shapes[1], "System Architecture & Modular Design")
+    update_subshape_text(s5.shapes[2].shapes[1], "Synchronized Producer-Consumer pipeline bridging network I/O and local disk storage.")
     # Card 1
-    update_subshape_text(s5.shapes[5].shapes[1], "Network Producers (Luồng Mạng)")
-    update_subshape_text(s5.shapes[6].shapes[1], "Tải song song các dải byte HTTP Range qua libcurl và đẩy chunk vào RAM Bounded Buffer.")
+    update_subshape_text(s5.shapes[5].shapes[1], "Network Producers (Download Threads)")
+    update_subshape_text(s5.shapes[6].shapes[1], "Concurrently fetch HTTP byte ranges via libcurl and push chunks into the RAM Bounded Buffer.")
     # Card 2
-    update_subshape_text(s5.shapes[9].shapes[1], "Circular Bounded Buffer (RAM 2.0 MB)")
-    update_subshape_text(s5.shapes[10].shapes[1], "Vùng đệm tròn 32 slots (64KB/slot) đóng vai trò trung chuyển được bảo vệ bởi Semaphore.")
+    update_subshape_text(s5.shapes[9].shapes[1], "Circular Bounded Buffer (2.0 MB RAM)")
+    update_subshape_text(s5.shapes[10].shapes[1], "A 32-slot ring buffer (64KB/slot) acting as a Semaphore-guarded staging queue.")
     # Card 3
-    update_subshape_text(s5.shapes[13].shapes[1], "Storage Consumers (Luồng Ghi Đĩa)")
-    update_subshape_text(s5.shapes[14].shapes[1], "Lấy chunk từ RAM và thực hiện ghi song song xuống đĩa bằng pwrite64() bảo toàn thứ tự.")
+    update_subshape_text(s5.shapes[13].shapes[1], "Storage Consumers (Disk Writers)")
+    update_subshape_text(s5.shapes[14].shapes[1], "Pop chunks from RAM and write directly to disk via pwrite64() preserving exact byte order.")
     # Caption & Image
-    update_subshape_text(s5.shapes[17].shapes[1], "Figure 2.1. Sơ đồ kiến trúc Producer-Consumer đa luồng trên Linux")
+    update_subshape_text(s5.shapes[17].shapes[1], "Figure 2.1. Multi-threaded Producer-Consumer architecture on Linux")
     replace_shape_image(s5, s5.shapes[16], 'assets/presentation_images/fig_architecture.png')
 
     # -------------------------------------------------------------
-    # SLIDE 6: CẤU TRÚC DỮ LIỆU RAM BUFFER & GIAO THỨC CHUNK (NGƯỜI 2)
+    # SLIDE 6: DATA STRUCTURES & CHUNK PROTOCOL (PRESENTER 2)
     # -------------------------------------------------------------
     s6 = prs.slides[5]
-    update_subshape_text(s6.shapes[1].shapes[1], "Cấu trúc Dữ liệu và Giao thức Khối Bộ Nhớ")
-    update_subshape_text(s6.shapes[2].shapes[1], "Thiết kế gói tin Chunk 64KB độc lập và bản đồ ánh xạ 32 slots RAM.")
+    update_subshape_text(s6.shapes[1].shapes[1], "Data Structures & Memory Block Protocol")
+    update_subshape_text(s6.shapes[2].shapes[1], "Self-contained 64KB Chunk packet design and 32-slot RAM mapping.")
     # Field 1
     update_subshape_text(s6.shapes[4].shapes[1], "chunk_index")
-    update_subshape_text(s6.shapes[5].shapes[1], "Định danh số thứ tự của khối dữ liệu (từ 0 đến N-1).")
+    update_subshape_text(s6.shapes[5].shapes[1], "Sequential identifier of the data block (from 0 to N-1).")
     # Field 2
     update_subshape_text(s6.shapes[7].shapes[1], "byte_offset")
-    update_subshape_text(s6.shapes[8].shapes[1], "Vị trí byte tuyệt đối trên tệp đích để pwrite64() ghi trực tiếp.")
+    update_subshape_text(s6.shapes[8].shapes[1], "Exact byte offset in the target file for direct pwrite64() placement.")
     # Field 3
     update_subshape_text(s6.shapes[10].shapes[1], "data_size")
-    update_subshape_text(s6.shapes[11].shapes[1], "Kích thước thực tế của khối (tối đa 64 KB, byte cuối của file).")
+    update_subshape_text(s6.shapes[11].shapes[1], "Actual payload byte count (up to 64 KB, or remaining bytes at EOF).")
     # Field 4
     update_subshape_text(s6.shapes[13].shapes[1], "payload")
-    update_subshape_text(s6.shapes[14].shapes[1], "Mảng dữ liệu thô nhị phân chứa nội dung tải về từ HTTP Range.")
+    update_subshape_text(s6.shapes[14].shapes[1], "Raw binary byte array holding downloaded content from HTTP Range.")
     # Footer
-    update_subshape_text(s6.shapes[15].shapes[1], "Mỗi slot RAM mang đầy đủ Header định tuyến, loại bỏ hoàn toàn việc tìm kiếm tuần tự.")
+    update_subshape_text(s6.shapes[15].shapes[1], "Each RAM slot carries full routing metadata, eliminating sequential file merging.")
     # Caption & Image
-    update_subshape_text(s6.shapes[18].shapes[1], "Figure 2.2. Trực quan hóa 32 slots Bounded Buffer và ma trận 256 Disk Blocks")
+    update_subshape_text(s6.shapes[18].shapes[1], "Figure 2.2. Visualization of the 32-slot Bounded Buffer and 256 Disk Blocks matrix")
     replace_shape_image(s6, s6.shapes[17], 'assets/presentation_images/media_1794465971300_87eff79d.png')
 
     # -------------------------------------------------------------
-    # SLIDE 7: VÒNG ĐỜI LUỒNG & RACE CONDITION (NGƯỜI 2)
+    # SLIDE 7: THREAD LIFECYCLE & RACE CONDITION (PRESENTER 2)
     # -------------------------------------------------------------
     s7 = prs.slides[6]
-    update_subshape_text(s7.shapes[1].shapes[1], "Vòng đời Luồng và Trực quan hóa Xung Đột")
-    update_subshape_text(s7.shapes[2].shapes[1], "Phân tích cơ chế bảo vệ của Semaphore đối nghịch với hiện tượng tương tranh bộ nhớ.")
+    update_subshape_text(s7.shapes[1].shapes[1], "Thread Lifecycle & Conflict Visualization")
+    update_subshape_text(s7.shapes[2].shapes[1], "Analyzing Semaphore protection versus memory contention and overwrite bugs.")
     # Card 1
-    update_subshape_text(s7.shapes[5].shapes[1], "Đẩy dữ liệu vào Buffer (Produce)")
-    update_subshape_text(s7.shapes[6].shapes[1], "Chờ sem_empty > 0, khóa Mutex, ghi slot tại head, mở Mutex, tăng sem_full.")
+    update_subshape_text(s7.shapes[5].shapes[1], "Pushing Data to Buffer (Produce)")
+    update_subshape_text(s7.shapes[6].shapes[1], "Wait on sem_empty > 0, lock Mutex, write slot at head, unlock Mutex, post sem_full.")
     # Card 2
-    update_subshape_text(s7.shapes[9].shapes[1], "Rút dữ liệu ghi đĩa (Consume)")
-    update_subshape_text(s7.shapes[10].shapes[1], "Chờ sem_full > 0, khóa Mutex, lấy slot tại tail, mở Mutex, tăng sem_empty.")
+    update_subshape_text(s7.shapes[9].shapes[1], "Popping Data to Disk (Consume)")
+    update_subshape_text(s7.shapes[10].shapes[1], "Wait on sem_full > 0, lock Mutex, read slot at tail, unlock Mutex, post sem_empty.")
     # Card 3
-    update_subshape_text(s7.shapes[13].shapes[1], "Xung đột khi Tắt Khóa (Race Overwrite)")
-    update_subshape_text(s7.shapes[14].shapes[1], "Thiếu khóa khiến nhiều luồng ghi đè một slot RAM, dẫn đến mất khối và hỏng tệp tin.")
+    update_subshape_text(s7.shapes[13].shapes[1], "Conflict Without Locks (Race Overwrite)")
+    update_subshape_text(s7.shapes[14].shapes[1], "Bypassing locks lets multiple threads overwrite the same RAM slot, corrupting the file.")
     # Caption & Image
-    update_subshape_text(s7.shapes[17].shapes[1], "Figure 2.3. So sánh trực tiếp Chế độ Có khóa (Safe) và Không khóa (Race Condition)")
+    update_subshape_text(s7.shapes[17].shapes[1], "Figure 2.3. Direct comparison: Safe Synchronized Mode vs. Race Condition Mode")
     replace_shape_image(s7, s7.shapes[16], 'assets/presentation_images/fig_race_condition.png')
 
     # -------------------------------------------------------------
-    # SLIDE 8: BẢNG SO SÁNH CHẾ ĐỘ ĐỒNG BỘ (NGƯỜI 2)
+    # SLIDE 8: TECHNICAL COMPARISON TABLE (PRESENTER 2)
     # -------------------------------------------------------------
     s8 = prs.slides[7]
-    update_subshape_text(s8.shapes[1].shapes[1], "Bảng So sánh Kỹ thuật Hai Chế độ Chạy")
-    update_subshape_text(s8.shapes[2].shapes[1], "Phân tích định lượng giữa Chế độ Có khóa (Synchronized) và Chế độ Bỏ khóa (Race Condition).")
+    update_subshape_text(s8.shapes[1].shapes[1], "Technical Comparison: Two Execution Modes")
+    update_subshape_text(s8.shapes[2].shapes[1], "Quantitative analysis between Synchronized Mode and Unsynchronized Mode (Race Condition).")
     # Table Headers
-    update_subshape_text(s8.shapes[4].shapes[1], "TIÊU CHÍ")
-    update_subshape_text(s8.shapes[5].shapes[1], "CÓ KHÓA (SAFE SYNC)")
-    update_subshape_text(s8.shapes[6].shapes[1], "KHÔNG KHÓA (RACE CONDITION)")
-    update_subshape_text(s8.shapes[7].shapes[1], "Ý NGHĨA HỆ THỐNG")
-    # Row 1: Đồng bộ hóa
-    update_subshape_text(s8.shapes[9].shapes[1], "Cơ chế Đồng bộ")
+    update_subshape_text(s8.shapes[4].shapes[1], "CRITERIA")
+    update_subshape_text(s8.shapes[5].shapes[1], "SYNCHRONIZED (SAFE SYNC)")
+    update_subshape_text(s8.shapes[6].shapes[1], "UNSYNCHRONIZED (RACE)")
+    update_subshape_text(s8.shapes[7].shapes[1], "SYSTEM SIGNIFICANCE")
+    # Row 1: Sync Mechanism
+    update_subshape_text(s8.shapes[9].shapes[1], "Sync Mechanism")
     update_subshape_text(s8.shapes[10].shapes[1], "Mutex + 2 Semaphores (empty/full)")
-    update_subshape_text(s8.shapes[11].shapes[1], "Bỏ qua toàn bộ cơ chế khóa")
-    update_subshape_text(s8.shapes[12].shapes[1], "Độc quyền truy cập vùng RAM tranh chấp")
-    # Row 2: Va chạm
-    update_subshape_text(s8.shapes[14].shapes[1], "Xung đột RAM")
-    update_subshape_text(s8.shapes[15].shapes[1], "0 biến cố (An toàn tuyệt đối)")
-    update_subshape_text(s8.shapes[16].shapes[1], "Hàng chục/trăm va chạm ghi đè")
-    update_subshape_text(s8.shapes[17].shapes[1], "Chứng minh trực quan hiện tượng Race")
-    # Row 3: SHA-256
-    update_subshape_text(s8.shapes[19].shapes[1], "Toàn vẹn SHA-256")
-    update_subshape_text(s8.shapes[20].shapes[1], "Khớp 100% mã checksum gốc")
-    update_subshape_text(s8.shapes[21].shapes[1], "Sai lệch hoàn toàn (Hỏng file)")
-    update_subshape_text(s8.shapes[22].shapes[1], "Khẳng định giá trị của đồng bộ hóa")
-    # Row 4: Khối đĩa
-    update_subshape_text(s8.shapes[24].shapes[1], "Khối đĩa Commit")
+    update_subshape_text(s8.shapes[11].shapes[1], "Bypasses all locking primitives")
+    update_subshape_text(s8.shapes[12].shapes[1], "Enforces exclusive Critical Section access")
+    # Row 2: RAM Collisions
+    update_subshape_text(s8.shapes[14].shapes[1], "RAM Collisions")
+    update_subshape_text(s8.shapes[15].shapes[1], "0 events (100% thread-safe)")
+    update_subshape_text(s8.shapes[16].shapes[1], "Dozens/hundreds of overwrite collisions")
+    update_subshape_text(s8.shapes[17].shapes[1], "Visually demonstrates Race Condition")
+    # Row 3: SHA-256 Integrity
+    update_subshape_text(s8.shapes[19].shapes[1], "SHA-256 Integrity")
+    update_subshape_text(s8.shapes[20].shapes[1], "100% match with original checksum")
+    update_subshape_text(s8.shapes[21].shapes[1], "Complete mismatch (File corrupted)")
+    update_subshape_text(s8.shapes[22].shapes[1], "Proves necessity of synchronization")
+    # Row 4: Committed Blocks
+    update_subshape_text(s8.shapes[24].shapes[1], "Committed Blocks")
     update_subshape_text(s8.shapes[25].shapes[1], "256/256 Blocks Committed")
-    update_subshape_text(s8.shapes[26].shapes[1], "Nhiều blocks bị ghi đè/mất")
-    update_subshape_text(s8.shapes[27].shapes[1], "Hiển thị màu đỏ trực tiếp trên Ma trận")
-    # Row 5: Hiệu năng
-    update_subshape_text(s8.shapes[29].shapes[1], "Tận dụng Băng thông")
-    update_subshape_text(s8.shapes[30].shapes[1], "Tối ưu, mượt mà không nghẽn I/O")
-    update_subshape_text(s8.shapes[31].shapes[1], "Tải nhanh giả tạo do ghi đè")
-    update_subshape_text(s8.shapes[32].shapes[1], "Hiệu năng luôn phải đi liền an toàn")
+    update_subshape_text(s8.shapes[26].shapes[1], "Multiple blocks lost or overwritten")
+    update_subshape_text(s8.shapes[27].shapes[1], "Highlighted in red directly on Matrix")
+    # Row 5: Bandwidth Usage
+    update_subshape_text(s8.shapes[29].shapes[1], "Bandwidth Usage")
+    update_subshape_text(s8.shapes[30].shapes[1], "Optimal, smooth without I/O stalls")
+    update_subshape_text(s8.shapes[31].shapes[1], "Artificially fast due to skipped writes")
+    update_subshape_text(s8.shapes[32].shapes[1], "Performance must never sacrifice safety")
     # Footer
-    update_subshape_text(s8.shapes[33].shapes[1], "Trong chế độ Race Condition, giao diện phát hiện và đổi màu khối xung đột sang đỏ cảnh báo.")
+    update_subshape_text(s8.shapes[33].shapes[1], "In Race Condition mode, the UI detects overwrites in real time and marks corrupted blocks in red.")
 
     # -------------------------------------------------------------
-    # SLIDE 9: TRẠM ĐIỀU KHIỂN GTK3 (NGƯỜI 3)
+    # SLIDE 9: GTK3 GRAPHICAL WORKSTATION (PRESENTER 3)
     # -------------------------------------------------------------
     s9 = prs.slides[8]
-    update_subshape_text(s9.shapes[1].shapes[1], "Trạm Điều khiển Đồ họa GTK3 Workstation")
-    update_subshape_text(s9.shapes[2].shapes[1], "Ứng dụng Desktop Native C/GTK3 giao diện Jira SaaS hiện đại, sống động và trực quan.")
+    update_subshape_text(s9.shapes[1].shapes[1], "GTK3 Graphical Concurrency Workstation")
+    update_subshape_text(s9.shapes[2].shapes[1], "Native C/GTK3 desktop workstation featuring a modern, vibrant Jira SaaS interface.")
     # Card 1
-    update_subshape_text(s9.shapes[5].shapes[1], "Thanh tra Bộ nhớ Tương tác (Tooltips)")
-    update_subshape_text(s9.shapes[6].shapes[1], "Hover vào từng ô RAM / Disk Block để xem chi tiết Thread phụ trách, byte range và trạng thái.")
+    update_subshape_text(s9.shapes[5].shapes[1], "Interactive Memory Inspector (Tooltips)")
+    update_subshape_text(s9.shapes[6].shapes[1], "Hover over any RAM slot or Disk block to inspect owning threads, byte range, and status.")
     # Card 2
-    update_subshape_text(s9.shapes[9].shapes[1], "Biểu đồ Sóng Đa Kênh Thời gian thực")
-    update_subshape_text(s9.shapes[10].shapes[1], "Theo dõi song song 2 đường sóng: Tốc độ mạng Ingress (Xanh dương) vs Ghi đĩa Egress (Xanh lá).")
+    update_subshape_text(s9.shapes[9].shapes[1], "Dual-Channel Real-Time Chart")
+    update_subshape_text(s9.shapes[10].shapes[1], "Tracks two live waveforms: Network Ingress (Blue) vs. Disk Write Egress (Green).")
     # Card 3
-    update_subshape_text(s9.shapes[13].shapes[1], "Chuyển đổi Giao diện Sáng / Tối")
-    update_subshape_text(s9.shapes[14].shapes[1], "Chuyển đổi linh hoạt giữa giao diện Trắng - Xanh Jira SaaS và Dark Cyberpunk khi chiếu slide.")
+    update_subshape_text(s9.shapes[13].shapes[1], "Light / Dark Theme Switcher")
+    update_subshape_text(s9.shapes[14].shapes[1], "Instantly toggle between Jira White-Blue light theme and Dark Mode for dark lecture halls.")
     # Caption & Image (Crisp Cropped Workstation UI)
-    update_subshape_text(s9.shapes[17].shapes[1], "Figure 3.1. Trạm làm việc GTK3 Workstation đang chạy tải đa luồng trên Ubuntu")
+    update_subshape_text(s9.shapes[17].shapes[1], "Figure 3.1. GTK3 Workstation executing multi-threaded download on Ubuntu")
     replace_shape_image(s9, s9.shapes[16], 'assets/presentation_images/crop_concurrency_lab.png')
 
     # -------------------------------------------------------------
-    # SLIDE 10: LỊCH SỬ TẢI & KIỂM TOÁN SHA-256 (NGƯỜI 3)
+    # SLIDE 10: DOWNLOAD HISTORY & SHA-256 AUDIT (PRESENTER 3)
     # -------------------------------------------------------------
     s10 = prs.slides[9]
-    update_subshape_text(s10.shapes[1].shapes[1], "Lịch sử Tải xuống và Kiểm toán Toàn vẹn Tệp")
-    update_subshape_text(s10.shapes[2].shapes[1], "Lưu trữ nhật ký phiên tải, thống kê lưu lượng và đối chiếu mã hash SHA-256 tự động.")
-    # Fig 3.2 (Top left) - Cropped test links
-    update_subshape_text(s10.shapes[5].shapes[1], "Figure 3.2. Nguồn dữ liệu kiểm thử tải trực tiếp (HTTP Range Support)")
-    replace_shape_image(s10, s10.shapes[4], 'assets/presentation_images/crop_gemini_links.png')
+    update_subshape_text(s10.shapes[1].shapes[1], "Download History & Integrity Audit")
+    update_subshape_text(s10.shapes[2].shapes[1], "Persistent transfer logs, throughput metrics, and automated SHA-256 verification.")
+    # Fig 3.2 (Top left) - High-res English Test Datasets card
+    update_subshape_text(s10.shapes[5].shapes[1], "Figure 3.2. Direct HTTP Range test datasets (Local & GitHub CDN)")
+    replace_shape_image(s10, s10.shapes[4], 'assets/presentation_images/fig_test_datasets.png')
     # Card
-    update_subshape_text(s10.shapes[8].shapes[1], "Kiểm toán Mật mã SHA-256")
-    update_subshape_text(s10.shapes[9].shapes[1], "Sử dụng OpenSSL EVP API tính toán chuỗi hash 64 ký tự hex của file thực tế và đối chiếu với mã gốc.")
+    update_subshape_text(s10.shapes[8].shapes[1], "Cryptographic SHA-256 Audit")
+    update_subshape_text(s10.shapes[9].shapes[1], "Computes the 64-character hex digest via OpenSSL EVP API and compares it against the source hash.")
     # Fig 3.3 (Right) - Cropped session history table
-    update_subshape_text(s10.shapes[12].shapes[1], "Figure 3.3. Bảng Kiểm toán Phiên tải và Xác thực Toàn vẹn Tệp (Dark Mode)")
+    update_subshape_text(s10.shapes[12].shapes[1], "Figure 3.3. Session History and File Integrity Audit Table (Dark Mode)")
     replace_shape_image(s10, s10.shapes[11], 'assets/presentation_images/crop_session_history.png')
 
     # -------------------------------------------------------------
-    # SLIDE 11: KẾT QUẢ THỬ NGHIỆM TRÊN UBUNTU (NGƯỜI 3)
+    # SLIDE 11: EXPERIMENTAL RESULTS ON UBUNTU (PRESENTER 3)
     # -------------------------------------------------------------
     s11 = prs.slides[10]
-    update_subshape_text(s11.shapes[1].shapes[1], "Kết quả Thử nghiệm Thực tế trên Linux")
-    update_subshape_text(s11.shapes[2].shapes[1], "Môi trường thử nghiệm: Ubuntu 24.04 LTS x86_64, GCC 13, POSIX pthreads & libcurl.")
+    update_subshape_text(s11.shapes[1].shapes[1], "Experimental Results on Linux")
+    update_subshape_text(s11.shapes[2].shapes[1], "Test environment: Ubuntu 24.04 LTS x86_64, GCC 13, POSIX pthreads & libcurl.")
     # Stat 1
     update_subshape_text(s11.shapes[4].shapes[1], "256/256")
-    update_subshape_text(s11.shapes[5].shapes[1], "Khối Đĩa Toàn Vẹn")
-    update_subshape_text(s11.shapes[6].shapes[1], "Cam kết ghi đĩa 100% ở chế độ Safe Sync.")
+    update_subshape_text(s11.shapes[5].shapes[1], "Valid Disk Blocks")
+    update_subshape_text(s11.shapes[6].shapes[1], "100% committed safely under Safe Sync mode.")
     # Stat 2
     update_subshape_text(s11.shapes[8].shapes[1], "100%")
-    update_subshape_text(s11.shapes[9].shapes[1], "Khớp Mã SHA-256")
-    update_subshape_text(s11.shapes[10].shapes[1], "Đối chiếu thành công với mã hash gốc GitHub.")
+    update_subshape_text(s11.shapes[9].shapes[1], "SHA-256 Match")
+    update_subshape_text(s11.shapes[10].shapes[1], "Verified bit-for-bit against official GitHub hashes.")
     # Stat 3
     update_subshape_text(s11.shapes[12].shapes[1], "3.8x")
-    update_subshape_text(s11.shapes[13].shapes[1], "Tăng Tốc Độ Tải")
-    update_subshape_text(s11.shapes[14].shapes[1], "Nhanh hơn gấp ~4 lần so với tải đơn luồng.")
+    update_subshape_text(s11.shapes[13].shapes[1], "Speedup Factor")
+    update_subshape_text(s11.shapes[14].shapes[1], "Nearly 4x faster than single-threaded downloading.")
     # Big Card
-    update_subshape_text(s11.shapes[17].shapes[1], "Đấu trường So sánh Hiệu năng (Benchmark Arena)")
-    update_subshape_text(s11.shapes[18].shapes[1], "Tích hợp trang thứ 3 trên GUI cho phép chạy song song cả 2 chế độ (Có khóa vs Không khóa) trên cùng tệp mẫu để trực quan hóa biểu đồ cột so sánh thời gian, xung đột và mức tải CPU.")
-    update_subshape_text(s11.shapes[19].shapes[1], "Thử nghiệm ổn định trên các tệp từ nhỏ (13MB), trung bình (110MB - 145MB) đến lớn (>1GB).")
+    update_subshape_text(s11.shapes[17].shapes[1], "Benchmark & Comparison Arena")
+    update_subshape_text(s11.shapes[18].shapes[1], "Built-in 3rd workspace page running both modes (Safe Sync vs. Unsynchronized) on the same sample file to visualize execution time, collisions, and CPU load side by side.")
+    update_subshape_text(s11.shapes[19].shapes[1], "Tested reliably across small (13 MB), medium (110–145 MB), and large (>1 GB) files.")
 
     # -------------------------------------------------------------
-    # SLIDE 12: KẾT LUẬN & HƯỚNG PHÁT TRIỂN (NGƯỜI 3)
+    # SLIDE 12: CONCLUSION & FUTURE WORK (PRESENTER 3)
     # -------------------------------------------------------------
     s12 = prs.slides[11]
-    update_subshape_text(s12.shapes[1].shapes[1], "Kết luận Đề tài và Hướng Mở rộng")
-    update_subshape_text(s12.shapes[2].shapes[1], "KẾT QUẢ ĐẠT ĐƯỢC")
+    update_subshape_text(s12.shapes[1].shapes[1], "Conclusion & Future Roadmap")
+    update_subshape_text(s12.shapes[2].shapes[1], "KEY ACHIEVEMENTS")
     # Results
-    update_subshape_text(s12.shapes[5].shapes[1], "Xây dựng thành công hệ thống tải file đa luồng đồng bộ theo chuẩn POSIX hoàn chỉnh bằng C.")
-    update_subshape_text(s12.shapes[8].shapes[1], "Giải quyết triệt để bài toán Bounded Buffer với Semaphore và Mutex, bảo toàn 100% dữ liệu.")
-    update_subshape_text(s12.shapes[11].shapes[1], "Giao diện GTK3 Jira SaaS mượt mà, trực quan hóa từng block RAM, biểu đồ mạng và đấu trường so sánh.")
+    update_subshape_text(s12.shapes[5].shapes[1], "Built a complete POSIX-compliant multi-threaded file downloader in C.")
+    update_subshape_text(s12.shapes[8].shapes[1], "Solved the Bounded Buffer problem using Semaphores and Mutexes with 100% data integrity.")
+    update_subshape_text(s12.shapes[11].shapes[1], "Delivered a responsive GTK3 Jira SaaS UI with live RAM inspection, charts, and Benchmark Arena.")
     # Future work
-    update_subshape_text(s12.shapes[12].shapes[1], "HƯỚNG PHÁT TRIỂN TIẾP THEO")
-    update_subshape_text(s12.shapes[15].shapes[1], "Hỗ trợ Resume / Pause thông minh dựa trên bản đồ Disk Block Matrix đã lưu.")
-    update_subshape_text(s12.shapes[18].shapes[1], "Bổ sung thuật toán điều phối động (Dynamic Rate Limiting) tự động cân bằng tốc độ ghi đĩa và mạng.")
-    update_subshape_text(s12.shapes[21].shapes[1], "Đóng gói daemon dịch vụ nền (systemd) kết nối qua Unix Domain Socket IPC cho ứng dụng web.")
+    update_subshape_text(s12.shapes[12].shapes[1], "FUTURE IMPROVEMENTS")
+    update_subshape_text(s12.shapes[15].shapes[1], "Add smart Pause / Resume support backed by the saved Disk Block Allocation Matrix.")
+    update_subshape_text(s12.shapes[18].shapes[1], "Implement Dynamic Rate Limiting to auto-balance network ingress against disk write speed.")
+    update_subshape_text(s12.shapes[21].shapes[1], "Package as a background systemd daemon exposing a Unix Domain Socket IPC API for web clients.")
 
     # -------------------------------------------------------------
-    # SLIDE 13: CẢM ƠN & Q&A (NGƯỜI 3)
+    # SLIDE 13: THANK YOU & Q&A (PRESENTER 3)
     # -------------------------------------------------------------
     s13 = prs.slides[12]
-    update_subshape_text(s13.shapes[1].shapes[1], "Xin Chân Thành Cảm Ơn!")
-    update_subshape_text(s13.shapes[2].shapes[1], "Kính chúc Quý Thầy Cô và các bạn nhiều sức khỏe // Hỏi đáp và Thảo luận (Q&A)")
+    update_subshape_text(s13.shapes[1].shapes[1], "Thank You!")
+    update_subshape_text(s13.shapes[2].shapes[1], "Thank you for your attention // Questions & Discussion (Q&A)")
 
     print(f"Saving generated presentation to: {OUTPUT_PATH}")
     prs.save(OUTPUT_PATH)
