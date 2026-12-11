@@ -133,6 +133,7 @@ typedef struct {
 
     /* Execution Control */
     pthread_t engine_worker_thread;
+    bool worker_thread_created;
     bool worker_running;
     bool auto_tune_enabled;
     guint timer_id;

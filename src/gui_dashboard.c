@@ -525,6 +525,43 @@ static const char *WORKSTATION_CSS_LIGHT =
     "    border-radius: 8px;\n"
     "    padding: 12px 16px;\n"
     "}\n"
+    ".bm-card-sync {\n"
+    "    background-color: #FFFFFF;\n"
+    "    border: 1px solid #BBF7D0;\n"
+    "    border-left: 4px solid #16A34A;\n"
+    "    border-radius: 8px;\n"
+    "    padding: 12px 16px;\n"
+    "}\n"
+    ".bm-card-unsync {\n"
+    "    background-color: #FFFFFF;\n"
+    "    border: 1px solid #FECACA;\n"
+    "    border-left: 4px solid #DC2626;\n"
+    "    border-radius: 8px;\n"
+    "    padding: 12px 16px;\n"
+    "}\n"
+    ".bm-section-title {\n"
+    "    font-size: 13px;\n"
+    "    font-weight: 800;\n"
+    "    color: #0F172A;\n"
+    "    margin-bottom: 4px;\n"
+    "}\n"
+    ".sha-mono {\n"
+    "    font-family: 'Liberation Mono', 'DejaVu Sans Mono', 'Noto Mono', monospace;\n"
+    "    font-size: 11.5px;\n"
+    "    font-weight: 700;\n"
+    "    color: #1E293B;\n"
+    "}\n"
+    "tooltip, tooltip.background {\n"
+    "    background-color: #FFFFFF;\n"
+    "    color: #0F172A;\n"
+    "    border: 1px solid #94A3B8;\n"
+    "    border-radius: 6px;\n"
+    "    padding: 8px 10px;\n"
+    "}\n"
+    "tooltip label {\n"
+    "    color: #0F172A;\n"
+    "    font-size: 12px;\n"
+    "}\n"
     ".bm-summary-box {\n"
     "    background-color: #FFFFFF;\n"
     "    border: 1px solid #E2E8F0;\n"
@@ -1097,6 +1134,43 @@ static const char *WORKSTATION_CSS_DARK =
     "    border-radius: 8px;\n"
     "    padding: 12px 16px;\n"
     "}\n"
+    ".bm-card-sync {\n"
+    "    background-color: #1C1C1A;\n"
+    "    border: 1px solid #238636;\n"
+    "    border-left: 4px solid #3FB950;\n"
+    "    border-radius: 8px;\n"
+    "    padding: 12px 16px;\n"
+    "}\n"
+    ".bm-card-unsync {\n"
+    "    background-color: #1C1C1A;\n"
+    "    border: 1px solid #DA3633;\n"
+    "    border-left: 4px solid #F85149;\n"
+    "    border-radius: 8px;\n"
+    "    padding: 12px 16px;\n"
+    "}\n"
+    ".bm-section-title {\n"
+    "    font-size: 13px;\n"
+    "    font-weight: 800;\n"
+    "    color: #F8FAFC;\n"
+    "    margin-bottom: 4px;\n"
+    "}\n"
+    ".sha-mono {\n"
+    "    font-family: 'Liberation Mono', 'DejaVu Sans Mono', 'Noto Mono', monospace;\n"
+    "    font-size: 11.5px;\n"
+    "    font-weight: 700;\n"
+    "    color: #E2E8F0;\n"
+    "}\n"
+    "tooltip, tooltip.background {\n"
+    "    background-color: #1E293B;\n"
+    "    color: #F8FAFC;\n"
+    "    border: 1px solid #388BFD;\n"
+    "    border-radius: 6px;\n"
+    "    padding: 8px 10px;\n"
+    "}\n"
+    "tooltip label {\n"
+    "    color: #F8FAFC;\n"
+    "    font-size: 12px;\n"
+    "}\n"
     ".bm-summary-box {\n"
     "    background-color: #1C1C1A;\n"
     "    border: 1px solid #2C2C29;\n"
@@ -1300,7 +1374,7 @@ gboolean on_query_tooltip_ram_buffer(GtkWidget *widget, gint x, gint y, gboolean
     int width = gtk_widget_get_allocated_width(widget);
 
     double margin_x = 20.0;
-    double slot_top_y = 32.0;
+    double slot_top_y = 44.0;
     double slot_height = 42.0;
     double available_w = width - (2 * margin_x);
     double gap = 3.0;
@@ -1325,33 +1399,42 @@ gboolean on_query_tooltip_ram_buffer(GtkWidget *widget, gint x, gint y, gboolean
     int tail = ctx->buffer.tail;
     pthread_mutex_unlock(&ctx->buffer_mutex);
 
-    char markup[512];
+    const char *c_blue  = gui->is_dark_mode ? "#58A6FF" : "#0C66E4";
+    const char *c_green = gui->is_dark_mode ? "#3FB950" : "#16A34A";
+    const char *c_amber = gui->is_dark_mode ? "#F0883E" : "#D97706";
+    const char *c_muted = gui->is_dark_mode ? "#94A3B8" : "#475569";
+
+    char ptr_str[160];
+    if (idx == head && idx == tail) {
+        snprintf(ptr_str, sizeof(ptr_str), "<span foreground='%s' weight='bold'>[HEAD &amp; TAIL OVERLAP%s]</span>",
+                 c_amber, is_occupied ? "" : " - Empty");
+    } else if (idx == head) {
+        snprintf(ptr_str, sizeof(ptr_str), "<span foreground='%s' weight='bold'>[HEAD: Next Producer Enqueue Slot]</span>", c_blue);
+    } else if (idx == tail) {
+        snprintf(ptr_str, sizeof(ptr_str), "<span foreground='%s' weight='bold'>[TAIL: Next Consumer Dequeue Slot]</span>", c_green);
+    } else {
+        snprintf(ptr_str, sizeof(ptr_str), "<span>[%s]</span>", is_occupied ? "QUEUED FOR CONSUMPTION" : "EMPTY SLOT");
+    }
+
+    char markup[768];
     if (is_occupied) {
         snprintf(markup, sizeof(markup),
-                 "<b>📦 RAM Bounded Buffer Slot #%02d</b> (Địa chỉ: 0x%02X)\n"
-                 "• Trạng thái: <span foreground='#0C66E4' weight='bold'>ĐANG CHỨA CHUNK #%03d</span>\n"
-                 "• Luồng nạp (Producer): <b>Producer #%d</b>\n"
-                 "• Vị trí byte tệp: <b>0x%08lX (Bytes: %'lu - %'lu)</b>\n"
-                 "• Dung lượng khối: <b>%zu KB (%'zu Bytes)</b>\n"
-                 "• Con trỏ buffer: %s",
-                 idx, idx, chunk_id, producer_id,
+                 "<b>📦 RAM Bounded Buffer Slot #%02d</b> (Addr: 0x%02X)\n"
+                 "• Status: <span foreground='%s' weight='bold'>HOLDING CHUNK #%03d</span>\n"
+                 "• Producer Thread: <b>Producer #%d</b>\n"
+                 "• File Byte Range: <b>0x%08lX (Bytes: %'lu - %'lu)</b>\n"
+                 "• Chunk Payload: <b>%zu KB (%'zu Bytes)</b>\n"
+                 "• Ring Pointer: %s",
+                 idx, idx, c_blue, chunk_id, producer_id,
                  (unsigned long)byte_off, (unsigned long)byte_off, (unsigned long)(byte_off + chunk_sz - 1),
-                 chunk_sz / 1024, chunk_sz,
-                 (idx == head && idx == tail) ? "<span foreground='#D97706' weight='bold'>[HEAD &amp; TAIL TRÙNG NHAU]</span>" :
-                 (idx == head) ? "<span foreground='#0C66E4' weight='bold'>[HEAD: Vị trí Producer nạp kế tiếp]</span>" :
-                 (idx == tail) ? "<span foreground='#16A34A' weight='bold'>[TAIL: Vị trí Consumer rút ghi đĩa]</span>" :
-                 "<span>[ĐANG CHỜ TIÊU THỤ]</span>");
+                 chunk_sz / 1024, chunk_sz, ptr_str);
     } else {
         snprintf(markup, sizeof(markup),
-                 "<b>🔲 RAM Bounded Buffer Slot #%02d</b> (Địa chỉ: 0x%02X)\n"
-                 "• Trạng thái: <span foreground='#64748B'>TRỐNG // SẴN SÀNG NHẬN DỮ LIỆU</span>\n"
-                 "• Sức chứa tối đa: <b>64 KB (65,536 Bytes)</b>\n"
-                 "• Con trỏ buffer: %s",
-                 idx, idx,
-                 (idx == head && idx == tail) ? "<span foreground='#D97706' weight='bold'>[HEAD &amp; TAIL (Buffer Rỗng)]</span>" :
-                 (idx == head) ? "<span foreground='#0C66E4' weight='bold'>[HEAD: Vị trí Producer nạp kế tiếp]</span>" :
-                 (idx == tail) ? "<span foreground='#16A34A' weight='bold'>[TAIL: Vị trí Consumer chờ lấy]</span>" :
-                 "<span>[SLOT TRỐNG]</span>");
+                 "<b>🔲 RAM Bounded Buffer Slot #%02d</b> (Addr: 0x%02X)\n"
+                 "• Status: <span foreground='%s'>EMPTY // READY FOR INGRESS</span>\n"
+                 "• Slot Capacity: <b>64 KB (65,536 Bytes)</b>\n"
+                 "• Ring Pointer: %s",
+                 idx, idx, c_muted, ptr_str);
     }
 
     gtk_tooltip_set_markup(tooltip, markup);
@@ -1401,48 +1484,59 @@ gboolean on_query_tooltip_block_matrix(GtkWidget *widget, gint x, gint y, gboole
     }
     size_t chunk_bytes = (end_byte >= start_byte) ? (end_byte - start_byte + 1) : CHUNK_SIZE;
 
+    const char *c_blue  = gui->is_dark_mode ? "#58A6FF" : "#0C66E4";
+    const char *c_green = gui->is_dark_mode ? "#3FB950" : "#16A34A";
+    const char *c_amber = gui->is_dark_mode ? "#F0883E" : "#D97706";
+    const char *c_red   = gui->is_dark_mode ? "#F85149" : "#DC2626";
+    const char *c_muted = gui->is_dark_mode ? "#94A3B8" : "#475569";
+
     char status_str[256];
     char p_info[128];
     char c_info[128];
 
-    if (pid > 0) snprintf(p_info, sizeof(p_info), "Producer #%d (Tải HTTP Range)", pid);
-    else snprintf(p_info, sizeof(p_info), "Chưa chỉ định");
+    if (pid > 0) snprintf(p_info, sizeof(p_info), "Producer #%d (HTTP Range Fetch)", pid);
+    else snprintf(p_info, sizeof(p_info), "Unassigned");
 
-    if (cid > 0) snprintf(c_info, sizeof(c_info), "Consumer #%d (Ghi I/O đĩa)", cid);
-    else snprintf(c_info, sizeof(c_info), "Chưa xử lý");
+    if (cid > 0) snprintf(c_info, sizeof(c_info), "Consumer #%d (Disk I/O Write)", cid);
+    else snprintf(c_info, sizeof(c_info), "Pending");
 
     switch (st) {
         case BLOCK_UNASSIGNED:
-            snprintf(status_str, sizeof(status_str), "<span foreground='#64748B'>Chưa gán // Chờ điều phối</span>");
+            snprintf(status_str, sizeof(status_str), "<span foreground='%s'>Unassigned // Awaiting Dispatch</span>", c_muted);
             break;
         case BLOCK_DOWNLOADING:
-            snprintf(status_str, sizeof(status_str), "<span foreground='#0C66E4' weight='bold'>⚡ Đang tải qua mạng (Network Ingress)</span>");
+            snprintf(status_str, sizeof(status_str), "<span foreground='%s' weight='bold'>⚡ Downloading (Network Ingress)</span>", c_blue);
             break;
         case BLOCK_QUEUED:
-            snprintf(status_str, sizeof(status_str), "<span foreground='#D97706' weight='bold'>⏳ Đã nạp vào RAM Bounded Buffer</span>");
+            snprintf(status_str, sizeof(status_str), "<span foreground='%s' weight='bold'>⏳ Queued in RAM Bounded Buffer</span>", c_amber);
             break;
         case BLOCK_WRITTEN:
-            snprintf(status_str, sizeof(status_str), "<span foreground='#16A34A' weight='bold'>✔ ĐÃ GHI ĐĨA AN TOÀN // COMMITTED</span>");
+            snprintf(status_str, sizeof(status_str), "<span foreground='%s' weight='bold'>✔ COMMITTED SAFELY TO DISK</span>", c_green);
             break;
         case BLOCK_CORRUPTED:
-            snprintf(status_str, sizeof(status_str), "<span foreground='#DC2626' weight='bold'>⚠ HỎNG DỮ LIỆU DO RACE CONDITION! (Xung đột lseek)</span>");
+            snprintf(status_str, sizeof(status_str), "<span foreground='%s' weight='bold'>⚠ DATA CORRUPTED (RACE CONDITION / lseek COLLISION)</span>", c_red);
             break;
     }
 
-    char markup[640];
+    char corr_note[192] = "";
+    if (st == BLOCK_CORRUPTED) {
+        snprintf(corr_note, sizeof(corr_note),
+                 "\n<span foreground='%s' weight='bold'>→ OVERWRITE COLLISION BY CONCURRENT CONSUMERS (MISSING MUTEX)!</span>", c_red);
+    }
+
+    char markup[768];
     snprintf(markup, sizeof(markup),
-             "<b>💽 Ma Trận Khối Đĩa: Block #%03d</b> (Index %d)\n"
-             "• Trạng thái: %s\n"
-             "• Offset đĩa: <b>0x%08lX</b>\n"
-             "• Dải bytes: <b>%'lu - %'lu (%zu KB)</b>\n"
-             "• Luồng tải (Producer): <b>%s</b>\n"
-             "• Luồng ghi (Consumer): <b>%s</b>%s",
+             "<b>💽 Disk Block Matrix: Block #%03d</b> (Index %d)\n"
+             "• Status: %s\n"
+             "• Disk Offset: <b>0x%08lX</b>\n"
+             "• Byte Range: <b>%'lu - %'lu (%zu KB)</b>\n"
+             "• Producer Thread: <b>%s</b>\n"
+             "• Consumer Thread: <b>%s</b>%s",
              chunk_id, chunk_id,
              status_str,
              (unsigned long)start_byte,
              (unsigned long)start_byte, (unsigned long)end_byte, chunk_bytes / 1024,
-             p_info, c_info,
-             (st == BLOCK_CORRUPTED) ? "\n<span foreground='#DC2626' weight='bold'>→ XUNG ĐỘT GHI ĐÈ BỞI CÁC CONSUMERS DO THIẾU MUTEX! DỮ LIỆU BỊ HỎNG.</span>" : "");
+             p_info, c_info, corr_note);
 
     gtk_tooltip_set_markup(tooltip, markup);
     return TRUE;
@@ -1510,7 +1604,7 @@ gboolean on_draw_ram_buffer(GtkWidget *widget, cairo_t *cr, gpointer user_data) 
 
     /* Layout geometry: 32 slots horizontally */
     double margin_x = 20.0;
-    double slot_top_y = 32.0;
+    double slot_top_y = 44.0;
     double slot_height = 42.0;
     double available_w = width - (2 * margin_x);
     double gap = 3.0;
@@ -1528,19 +1622,21 @@ gboolean on_draw_ram_buffer(GtkWidget *widget, cairo_t *cr, gpointer user_data) 
         double x = margin_x + i * (slot_w + gap);
         bool is_occupied = ctx->buffer.slots[i].is_occupied;
 
-        /* Micro memory address label above (0x00, 0x01 ... 0x1F) */
-        if (gui->is_dark_mode) {
-            cairo_set_source_rgb(cr, 0.80, 0.84, 0.89); /* #CBD5E1 */
-        } else {
-            cairo_set_source_rgb(cr, 0.12, 0.16, 0.23); /* #1E293B */
+        /* Micro memory address label above (00..1F) - skip at HEAD slot to prevent overlap */
+        if (i != head_idx) {
+            if (gui->is_dark_mode) {
+                cairo_set_source_rgb(cr, 0.80, 0.84, 0.89); /* #CBD5E1 */
+            } else {
+                cairo_set_source_rgb(cr, 0.12, 0.16, 0.23); /* #1E293B */
+            }
+            cairo_set_font_size(cr, 9.5);
+            char hex_addr[8];
+            snprintf(hex_addr, sizeof(hex_addr), "%02X", i);
+            cairo_text_extents_t aext;
+            cairo_text_extents(cr, hex_addr, &aext);
+            cairo_move_to(cr, x + (slot_w - aext.width) / 2.0 - aext.x_bearing, slot_top_y - 7.0);
+            cairo_show_text(cr, hex_addr);
         }
-        cairo_set_font_size(cr, 9.5);
-        char hex_addr[8];
-        snprintf(hex_addr, sizeof(hex_addr), "%02X", i);
-        cairo_text_extents_t aext;
-        cairo_text_extents(cr, hex_addr, &aext);
-        cairo_move_to(cr, x + (slot_w - aext.width) / 2.0 - aext.x_bearing, slot_top_y - 14.0);
-        cairo_show_text(cr, hex_addr);
 
         /* Slot Body */
         if (is_occupied) {
@@ -1617,20 +1713,23 @@ gboolean on_draw_ram_buffer(GtkWidget *widget, cairo_t *cr, gpointer user_data) 
          * ============================================================= */
         if (i == head_idx) {
             double center_x = x + slot_w / 2.0;
-            if (gui->is_dark_mode) cairo_set_source_rgb(cr, 0.220, 0.545, 0.992);
+            if (gui->is_dark_mode) cairo_set_source_rgb(cr, 0.345, 0.651, 1.000); /* #58A6FF */
             else cairo_set_source_rgb(cr, 0.047, 0.400, 0.894);
 
             cairo_move_to(cr, center_x, slot_top_y - 2.0);
-            cairo_line_to(cr, center_x - 4.5, slot_top_y - 7.5);
-            cairo_line_to(cr, center_x + 4.5, slot_top_y - 7.5);
+            cairo_line_to(cr, center_x - 4.5, slot_top_y - 8.0);
+            cairo_line_to(cr, center_x + 4.5, slot_top_y - 8.0);
             cairo_close_path(cr);
             cairo_fill(cr);
 
-            cairo_set_font_size(cr, 10.5);
+            cairo_set_font_size(cr, 10.0);
             const char *head_lbl = "HEAD";
             cairo_text_extents_t hext;
             cairo_text_extents(cr, head_lbl, &hext);
-            cairo_move_to(cr, center_x - hext.width / 2.0 - hext.x_bearing, slot_top_y - 8.5);
+            double hx = center_x - hext.width / 2.0 - hext.x_bearing;
+            if (hx < margin_x) hx = margin_x;
+            if (hx + hext.width > width - margin_x) hx = width - margin_x - hext.width;
+            cairo_move_to(cr, hx, slot_top_y - 10.5);
             cairo_show_text(cr, head_lbl);
         }
 
@@ -1799,7 +1898,7 @@ gboolean on_draw_block_matrix(GtkWidget *widget, cairo_t *cr, gpointer user_data
     } LegendEntry;
 
     LegendEntry legend_entries[] = {
-        {"UNASSIGNED", count_unassigned, gui->is_dark_mode ? 0.129 : 0.945, gui->is_dark_mode ? 0.149 : 0.961, gui->is_dark_mode ? 0.176 : 0.976},
+        {"UNASSIGNED", count_unassigned, gui->is_dark_mode ? 0.129 : 0.902, gui->is_dark_mode ? 0.149 : 0.925, gui->is_dark_mode ? 0.176 : 0.949},
         {"PRODUCER ACTIVE", count_downloading, gui->is_dark_mode ? 0.220 : 0.047, gui->is_dark_mode ? 0.545 : 0.400, gui->is_dark_mode ? 0.992 : 0.894},
         {"QUEUED (RAM)", count_queued, 0.851, 0.467, 0.024},
         {"COMMITTED (SAFE)", count_written, gui->is_dark_mode ? 0.247 : 0.086, gui->is_dark_mode ? 0.725 : 0.639, gui->is_dark_mode ? 0.314 : 0.290},
@@ -1925,32 +2024,36 @@ gboolean on_draw_sidebar_sparkline(GtkWidget *widget, cairo_t *cr, gpointer user
 
     /* Top Left: Peak Watermark */
     cairo_select_font_face(cr, "Liberation Mono", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-    cairo_set_font_size(cr, 10.5);
+    cairo_set_font_size(cr, 9.5);
     if (gui->is_dark_mode) cairo_set_source_rgb(cr, 0.85, 0.90, 0.95);
     else cairo_set_source_rgb(cr, 0.10, 0.15, 0.22);
 
     char max_lbl[32];
-    snprintf(max_lbl, sizeof(max_lbl), "PEAK: %.1f MB/s", gui->max_speed_recorded);
-    cairo_move_to(cr, 6, 12.5);
+    snprintf(max_lbl, sizeof(max_lbl), "PEAK:%.1f MB/s", gui->max_speed_recorded);
+    cairo_move_to(cr, 6, 12.0);
     cairo_show_text(cr, max_lbl);
 
-    /* Top Right: Multi-Channel Legend */
-    double leg_x = width - 110;
-    if (gui->is_dark_mode) cairo_set_source_rgb(cr, 0.220, 0.545, 0.992);
+    /* Top Right: Multi-Channel Legend (right-aligned safely) */
+    cairo_set_font_size(cr, 9.0);
+    cairo_text_extents_t ext_disk, ext_net;
+    cairo_text_extents(cr, "Disk(C)", &ext_disk);
+    cairo_text_extents(cr, "Net(P)", &ext_net);
+
+    double disk_x = width - 6.0 - ext_disk.width - 8.0;
+    double net_x  = disk_x - 8.0 - ext_net.width - 8.0;
+
+    if (gui->is_dark_mode) cairo_set_source_rgb(cr, 0.345, 0.651, 1.000);
     else cairo_set_source_rgb(cr, 0.047, 0.400, 0.894);
-    cairo_rectangle(cr, leg_x, 5.0, 5, 5);
+    cairo_rectangle(cr, net_x, 5.5, 5, 5);
     cairo_fill(cr);
-    cairo_set_font_size(cr, 10.0);
-    cairo_move_to(cr, leg_x + 8, 12.0);
+    cairo_move_to(cr, net_x + 7, 11.5);
     cairo_show_text(cr, "Net(P)");
 
-    leg_x += 52;
     if (gui->is_dark_mode) cairo_set_source_rgb(cr, 0.247, 0.725, 0.314);
     else cairo_set_source_rgb(cr, 0.086, 0.639, 0.290);
-    cairo_rectangle(cr, leg_x, 5.0, 5, 5);
+    cairo_rectangle(cr, disk_x, 5.5, 5, 5);
     cairo_fill(cr);
-    cairo_set_font_size(cr, 10.0);
-    cairo_move_to(cr, leg_x + 8, 12.0);
+    cairo_move_to(cr, disk_x + 7, 11.5);
     cairo_show_text(cr, "Disk(C)");
 
     return FALSE;
@@ -2251,7 +2354,7 @@ void on_btn_auto_tune_toggled(GtkToggleButton *button, gpointer user_data) {
 
     GtkStyleContext *sc = gtk_widget_get_style_context(GTK_WIDGET(button));
     if (gui->auto_tune_enabled) {
-        gtk_button_set_label(GTK_BUTTON(button), "[AUTO-TUNE: ON]");
+        gtk_button_set_label(GTK_BUTTON(button), "⚡ AUTO-TUNE [ON]");
         gtk_style_context_remove_class(sc, "btn-auto-off");
         gtk_style_context_add_class(sc, "btn-auto-on");
         app_log(gui->ctx, "UI_ACTION", "CONFIG", "Adaptive Concurrency Tuner: ENABLED");
@@ -2259,7 +2362,7 @@ void on_btn_auto_tune_toggled(GtkToggleButton *button, gpointer user_data) {
             auto_optimize_concurrency(gui);
         }
     } else {
-        gtk_button_set_label(GTK_BUTTON(button), "[AUTO-TUNE: OFF]");
+        gtk_button_set_label(GTK_BUTTON(button), "⚡ AUTO-TUNE [OFF]");
         gtk_style_context_remove_class(sc, "btn-auto-on");
         gtk_style_context_add_class(sc, "btn-auto-off");
         app_log(gui->ctx, "UI_ACTION", "CONFIG", "Adaptive Concurrency Tuner: DISABLED (Manual)");
@@ -2282,16 +2385,16 @@ static void update_target_source_ui(GuiDashboard *gui) {
     gtk_style_context_remove_class(badge_sc, "badge-idle");
 
     if (strlen(text) == 0) {
-        gtk_label_set_text(GTK_LABEL(gui->lbl_source_badge), "[ CHƯA CHỌN TỆP ]");
+        gtk_label_set_text(GTK_LABEL(gui->lbl_source_badge), "[ NO TARGET ]");
         gtk_style_context_add_class(badge_sc, "badge-idle");
         if (gui->lbl_target_source) gtk_label_set_text(GTK_LABEL(gui->lbl_target_source), "NOT SELECTED");
     } else if (strstr(text, "benchmark_16mb.bin") || strstr(text, "127.0.0.1")) {
-        gtk_label_set_text(GTK_LABEL(gui->lbl_source_badge), "[ TỆP TEST OFFLINE 16MB ]");
+        gtk_label_set_text(GTK_LABEL(gui->lbl_source_badge), "[ OFFLINE TEST 16MB ]");
         gtk_style_context_add_class(badge_sc, "badge-dataset");
         gtk_style_context_add_class(b_test_sc, "btn-active");
         if (gui->lbl_target_source) gtk_label_set_text(GTK_LABEL(gui->lbl_target_source), "OFFLINE 16 MB");
     } else {
-        gtk_label_set_text(GTK_LABEL(gui->lbl_source_badge), "[ LIÊN KẾT INTERNET ]");
+        gtk_label_set_text(GTK_LABEL(gui->lbl_source_badge), "[ EXTERNAL URL ]");
         gtk_style_context_add_class(badge_sc, "badge-dataset-net");
         if (gui->lbl_target_source) gtk_label_set_text(GTK_LABEL(gui->lbl_target_source), "INTERNET URL");
         if (gui->ctx->expected_sha256[0] != '\0') {
@@ -2314,16 +2417,51 @@ void on_btn_start_clicked(GtkButton *button, gpointer user_data) {
 
     if (gui->worker_running) return;
 
+    /* Join previous finished worker thread to prevent pthread resource leak */
+    if (gui->worker_thread_created) {
+        pthread_join(gui->engine_worker_thread, NULL);
+        gui->worker_thread_created = false;
+    }
+
     const char *url = gtk_entry_get_text(GTK_ENTRY(gui->entry_url));
     if (strlen(url) == 0) {
         app_log(ctx, "UI_ACTION", "WARN", "Target URL is empty. Please click [TEST OFFLINE] or paste an external URL.");
         return;
-    } else {
-        strncpy(ctx->target_url, url, sizeof(ctx->target_url) - 1);
-        if (strncmp(url, "http://127.0.0.1", 16) != 0) {
-            ctx->expected_sha256[0] = '\0';
-            gtk_label_set_text(GTK_LABEL(gui->lbl_expected_sha), "NONE (EXTERNAL INTERNET URL)");
-        }
+    }
+
+    /* Auto-reset context & visualizers when starting a new run after completion/error */
+    if (ctx->state != STATE_IDLE) {
+        char saved_url[512];
+        char saved_sha[65];
+        SyncMode saved_mode = ctx->sync_mode;
+        bool saved_auto = ctx->auto_tune_enabled;
+        snprintf(saved_url, sizeof(saved_url), "%s", url);
+        snprintf(saved_sha, sizeof(saved_sha), "%s", ctx->expected_sha256);
+
+        app_context_reset(ctx);
+        snprintf(ctx->target_url, sizeof(ctx->target_url), "%s", saved_url);
+        snprintf(ctx->expected_sha256, sizeof(ctx->expected_sha256), "%s", saved_sha);
+        ctx->sync_mode = saved_mode;
+        ctx->auto_tune_enabled = saved_auto;
+
+        gui->last_rendered_log_count = 0;
+        gui->max_speed_recorded = 0.0;
+        memset(gui->speed_history, 0, sizeof(gui->speed_history));
+        memset(gui->producer_speed_history, 0, sizeof(gui->producer_speed_history));
+        memset(gui->consumer_speed_history, 0, sizeof(gui->consumer_speed_history));
+        gui->speed_history_idx = 0;
+        gui->last_bytes_downloaded = 0;
+        gui->last_bytes_written = 0;
+        clock_gettime(CLOCK_MONOTONIC, &gui->last_speed_tick);
+        gtk_label_set_text(GTK_LABEL(gui->lbl_actual_sha), "----------------------------------------------------------------");
+        gtk_button_set_label(GTK_BUTTON(gui->btn_pause), "⏸ PAUSE");
+    }
+
+    strncpy(ctx->target_url, url, sizeof(ctx->target_url) - 1);
+    ctx->target_url[sizeof(ctx->target_url) - 1] = '\0';
+    if (strncmp(url, "http://127.0.0.1", 16) != 0) {
+        ctx->expected_sha256[0] = '\0';
+        gtk_label_set_text(GTK_LABEL(gui->lbl_expected_sha), "NONE (EXTERNAL INTERNET URL)");
     }
 
     if (probe_remote_target(ctx, ctx->target_url) != 0) {
@@ -2349,7 +2487,11 @@ void on_btn_start_clicked(GtkButton *button, gpointer user_data) {
     }
 
     gui->worker_running = true;
-    pthread_create(&gui->engine_worker_thread, NULL, engine_coordinator_thread, gui);
+    if (pthread_create(&gui->engine_worker_thread, NULL, engine_coordinator_thread, gui) == 0) {
+        gui->worker_thread_created = true;
+    } else {
+        gui->worker_running = false;
+    }
 }
 
 void on_btn_pause_clicked(GtkButton *button, gpointer user_data) {
@@ -2362,10 +2504,10 @@ void on_btn_pause_clicked(GtkButton *button, gpointer user_data) {
     ctx->is_paused = !ctx->is_paused;
     if (!ctx->is_paused) {
         pthread_cond_broadcast(&ctx->pause_cond);
-        gtk_button_set_label(button, "⏸ TẠM DỪNG");
+        gtk_button_set_label(button, "⏸ PAUSE");
         app_log(ctx, "UI_ACTION", "CONTROL", "Pipeline resumed");
     } else {
-        gtk_button_set_label(button, "▶ TIẾP TỤC");
+        gtk_button_set_label(button, "▶ RESUME");
         app_log(ctx, "UI_ACTION", "CONTROL", "Pipeline paused via user action");
     }
     pthread_mutex_unlock(&ctx->control_mutex);
@@ -2379,9 +2521,12 @@ void on_btn_reset_clicked(GtkButton *button, gpointer user_data) {
     if (gui->worker_running) {
         ctx->stop_requested = true;
         pthread_cond_broadcast(&ctx->pause_cond);
-        pthread_join(gui->engine_worker_thread, NULL);
-        gui->worker_running = false;
     }
+    if (gui->worker_thread_created) {
+        pthread_join(gui->engine_worker_thread, NULL);
+        gui->worker_thread_created = false;
+    }
+    gui->worker_running = false;
 
     app_context_reset(ctx);
     gui->last_rendered_log_count = 0;
@@ -2396,7 +2541,7 @@ void on_btn_reset_clicked(GtkButton *button, gpointer user_data) {
 
     gtk_text_buffer_set_text(gui->text_buffer_logs, "", -1);
     gtk_label_set_text(GTK_LABEL(gui->lbl_actual_sha), "----------------------------------------------------------------");
-    gtk_button_set_label(GTK_BUTTON(gui->btn_pause), "⏸ TẠM DỪNG");
+    gtk_button_set_label(GTK_BUTTON(gui->btn_pause), "⏸ PAUSE");
     update_target_source_ui(gui);
 
     app_log(ctx, "UI_ACTION", "RESET", "Workspace reset to initial clean state");
@@ -2406,6 +2551,11 @@ void on_btn_test_offline_clicked(GtkButton *button, gpointer user_data) {
     (void)button;
     GuiDashboard *gui = (GuiDashboard *)user_data;
     AppContext *ctx = gui->ctx;
+
+    if (gui->worker_running || gui->bm_running) {
+        app_log(ctx, "UI_ACTION", "WARN", "Cannot generate offline test dataset while transfer or benchmark is active.");
+        return;
+    }
 
     size_t size = 16 * 1024 * 1024;
     const char *path = "test_data/benchmark_16mb.bin";
@@ -2440,12 +2590,12 @@ void on_switch_sync_toggled(GtkSwitch *widget, gboolean state, gpointer user_dat
     GtkStyleContext *sc = gtk_widget_get_style_context(gui->lbl_sync_mode);
 
     if (state) {
-        gtk_label_set_text(GTK_LABEL(gui->lbl_sync_mode), "● ĐÃ BẬT MUTEX & SEMAPHORE (AN TOÀN)");
+        gtk_label_set_text(GTK_LABEL(gui->lbl_sync_mode), "● SYNCHRONIZED (MUTEX & SEMAPHORE)");
         gtk_style_context_remove_class(sc, "mode-unsynced");
         gtk_style_context_add_class(sc, "mode-synced");
         app_log(ctx, "UI_ACTION", "CONFIG", "Concurrency mode changed to SYNCHRONIZED (Guarded with Mutex & Semaphores)");
     } else {
-        gtk_label_set_text(GTK_LABEL(gui->lbl_sync_mode), "▲ TẮT ĐỒNG BỘ (XẢY RA RACE CONDITION!)");
+        gtk_label_set_text(GTK_LABEL(gui->lbl_sync_mode), "▲ UNSYNCHRONIZED (RACE CONDITION!)");
         gtk_style_context_remove_class(sc, "mode-synced");
         gtk_style_context_add_class(sc, "mode-unsynced");
         app_log(ctx, "UI_ACTION", "CONFIG", "Concurrency mode changed to UNSYNCHRONIZED (Race conditions active!)");
@@ -2657,7 +2807,7 @@ static GtkWidget* create_navigation_sidebar(GuiDashboard *gui) {
     gtk_box_pack_start(GTK_BOX(sidebar), sep_top, FALSE, FALSE, 10);
 
     /* Section label */
-    GtkWidget *lbl_sec = gtk_label_new("DANH MỤC LÀM VIỆC");
+    GtkWidget *lbl_sec = gtk_label_new("WORKSPACES");
     gtk_widget_set_halign(lbl_sec, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sec), "nav-section-label");
     gtk_box_pack_start(GTK_BOX(sidebar), lbl_sec, FALSE, FALSE, 4);
@@ -2670,7 +2820,7 @@ static GtkWidget* create_navigation_sidebar(GuiDashboard *gui) {
     GtkWidget *box_item1 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *lbl_icon1 = gtk_label_new("⚡");
     gtk_box_pack_start(GTK_BOX(box_item1), lbl_icon1, FALSE, FALSE, 0);
-    GtkWidget *lbl_item1 = gtk_label_new("Trình Tải Đa Luồng");
+    GtkWidget *lbl_item1 = gtk_label_new("Transfer Engine");
     gtk_widget_set_halign(lbl_item1, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(box_item1), lbl_item1, TRUE, TRUE, 0);
     gtk_container_add(GTK_CONTAINER(gui->btn_nav_workspace), box_item1);
@@ -2684,7 +2834,7 @@ static GtkWidget* create_navigation_sidebar(GuiDashboard *gui) {
     GtkWidget *box_item2 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *lbl_icon2 = gtk_label_new("🕒");
     gtk_box_pack_start(GTK_BOX(box_item2), lbl_icon2, FALSE, FALSE, 0);
-    GtkWidget *lbl_item2 = gtk_label_new("Lịch Sử Tải Xuống");
+    GtkWidget *lbl_item2 = gtk_label_new("Download History");
     gtk_widget_set_halign(lbl_item2, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(box_item2), lbl_item2, TRUE, TRUE, 0);
 
@@ -2702,7 +2852,7 @@ static GtkWidget* create_navigation_sidebar(GuiDashboard *gui) {
     GtkWidget *box_item3 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *lbl_icon3 = gtk_label_new("⚔");
     gtk_box_pack_start(GTK_BOX(box_item3), lbl_icon3, FALSE, FALSE, 0);
-    GtkWidget *lbl_item3 = gtk_label_new("Đấu Trường So Sánh");
+    GtkWidget *lbl_item3 = gtk_label_new("Benchmark Arena");
     gtk_widget_set_halign(lbl_item3, GTK_ALIGN_START);
     gtk_box_pack_start(GTK_BOX(box_item3), lbl_item3, TRUE, TRUE, 0);
     gtk_container_add(GTK_CONTAINER(gui->btn_nav_benchmark), box_item3);
@@ -2714,13 +2864,13 @@ static GtkWidget* create_navigation_sidebar(GuiDashboard *gui) {
     gtk_box_pack_start(GTK_BOX(sidebar), spacer, TRUE, TRUE, 0);
 
     /* Theme Toggle Button (Light SaaS / Dark Carbon) */
-    gui->btn_theme_toggle = gtk_button_new_with_label(gui->is_dark_mode ? "☀️ Giao diện: Sáng" : "🌙 Giao diện: Tối");
+    gui->btn_theme_toggle = gtk_button_new_with_label(gui->is_dark_mode ? "☀️ Theme: Light" : "🌙 Theme: Dark");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_theme_toggle), "btn-theme-toggle");
     g_signal_connect(gui->btn_theme_toggle, "clicked", G_CALLBACK(on_btn_theme_toggle_clicked), gui);
     gtk_box_pack_start(GTK_BOX(sidebar), gui->btn_theme_toggle, FALSE, FALSE, 6);
 
     /* Bottom Quick Action: Open test_data/ Storage Folder */
-    GtkWidget *btn_open_storage = gtk_button_new_with_label("📁 Mở thư mục tải về");
+    GtkWidget *btn_open_storage = gtk_button_new_with_label("📁 Open Storage Folder");
     gtk_style_context_add_class(gtk_widget_get_style_context(btn_open_storage), "nav-btn-action");
     g_signal_connect(btn_open_storage, "clicked", G_CALLBACK(on_btn_open_storage_clicked), gui);
     gtk_box_pack_start(GTK_BOX(sidebar), btn_open_storage, FALSE, FALSE, 6);
@@ -2730,12 +2880,12 @@ static GtkWidget* create_navigation_sidebar(GuiDashboard *gui) {
     gtk_style_context_add_class(gtk_widget_get_style_context(footer_box), "nav-footer-box");
     gtk_box_pack_start(GTK_BOX(sidebar), footer_box, FALSE, FALSE, 0);
 
-    GtkWidget *lbl_f1 = gtk_label_new("LƯU TẠI: test_data/");
+    GtkWidget *lbl_f1 = gtk_label_new("STORAGE: test_data/");
     gtk_widget_set_halign(lbl_f1, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_f1), "nav-footer-text");
     gtk_box_pack_start(GTK_BOX(footer_box), lbl_f1, FALSE, FALSE, 0);
 
-    GtkWidget *lbl_f2 = gtk_label_new("HỆ THỐNG: Linux 64-bit");
+    GtkWidget *lbl_f2 = gtk_label_new("ARCH: Linux 64-bit");
     gtk_widget_set_halign(lbl_f2, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_f2), "nav-footer-text");
     gtk_box_pack_start(GTK_BOX(footer_box), lbl_f2, FALSE, FALSE, 0);
@@ -2754,13 +2904,15 @@ static GtkWidget* create_history_page(GuiDashboard *gui) {
     GtkWidget *header_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
     gtk_box_pack_start(GTK_BOX(hist_box), header_box, FALSE, FALSE, 0);
 
-    GtkWidget *lbl_title = gtk_label_new("LỊCH SỬ TẢI XUỐNG & KIỂM ĐỊNH TOÀN VẸN DỮ LIỆU");
+    GtkWidget *lbl_title = gtk_label_new("DOWNLOAD SESSION HISTORY & INTEGRITY AUDIT");
     gtk_widget_set_halign(lbl_title, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_title), "history-header-title");
     gtk_box_pack_start(GTK_BOX(header_box), lbl_title, FALSE, FALSE, 0);
 
-    GtkWidget *lbl_desc = gtk_label_new("Nhật ký chi tiết các phiên tải đa luồng, đối soát toàn vẹn SHA-256 và giám sát lỗi Race Condition.");
+    GtkWidget *lbl_desc = gtk_label_new("Detailed log of multi-threaded transfers, SHA-256 cryptographic verification, and Race Condition audit records.");
     gtk_widget_set_halign(lbl_desc, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(lbl_desc), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(lbl_desc), 0.0);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_desc), "history-header-desc");
     gtk_box_pack_start(GTK_BOX(header_box), lbl_desc, FALSE, FALSE, 0);
 
@@ -2782,32 +2934,32 @@ static GtkWidget* create_history_page(GuiDashboard *gui) {
     } while(0)
 
     gui->lbl_hist_total = gtk_label_new("0");
-    MAKE_HIST_CARD(metrics_box, "TỔNG SỐ PHIÊN TẢI", gui->lbl_hist_total, "history-metric-val");
+    MAKE_HIST_CARD(metrics_box, "TOTAL SESSIONS", gui->lbl_hist_total, "history-metric-val");
 
     gui->lbl_hist_verified = gtk_label_new("0");
-    MAKE_HIST_CARD(metrics_box, "TẢI THÀNH CÔNG (SHA-256 AN TOÀN)", gui->lbl_hist_verified, "history-metric-val-ok");
+    MAKE_HIST_CARD(metrics_box, "VERIFIED SAFE (SHA-256)", gui->lbl_hist_verified, "history-metric-val-ok");
 
     gui->lbl_hist_corrupted = gtk_label_new("0");
-    MAKE_HIST_CARD(metrics_box, "LỖI DO RACE CONDITION / MẠNG", gui->lbl_hist_corrupted, "history-metric-val-err");
+    MAKE_HIST_CARD(metrics_box, "RACE CORRUPTED / FAILED", gui->lbl_hist_corrupted, "history-metric-val-err");
 
     gui->lbl_hist_volume = gtk_label_new("0.00 MB");
-    MAKE_HIST_CARD(metrics_box, "TỔNG DUNG LƯỢNG ĐÃ TẢI", gui->lbl_hist_volume, "history-metric-val");
+    MAKE_HIST_CARD(metrics_box, "TOTAL VOLUME DOWNLOADED", gui->lbl_hist_volume, "history-metric-val");
 
     /* Action Toolbar for History */
     GtkWidget *act_bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     gtk_box_pack_start(GTK_BOX(hist_box), act_bar, FALSE, FALSE, 0);
 
-    GtkWidget *btn_open_storage = gtk_button_new_with_label("📁 Mở thư mục tải về (test_data/)");
+    GtkWidget *btn_open_storage = gtk_button_new_with_label("📁 Open Storage Folder (test_data/)");
     gtk_style_context_add_class(gtk_widget_get_style_context(btn_open_storage), "btn-steel");
     g_signal_connect(btn_open_storage, "clicked", G_CALLBACK(on_btn_open_storage_clicked), gui);
     gtk_box_pack_start(GTK_BOX(act_bar), btn_open_storage, FALSE, FALSE, 0);
 
-    GtkWidget *btn_copy_sha = gtk_button_new_with_label("📋 Sao chép mã SHA-256");
+    GtkWidget *btn_copy_sha = gtk_button_new_with_label("📋 Copy SHA-256 Digest");
     gtk_style_context_add_class(gtk_widget_get_style_context(btn_copy_sha), "btn-secondary");
     g_signal_connect(btn_copy_sha, "clicked", G_CALLBACK(on_btn_copy_sha_clicked), gui);
     gtk_box_pack_start(GTK_BOX(act_bar), btn_copy_sha, FALSE, FALSE, 0);
 
-    GtkWidget *btn_clear = gtk_button_new_with_label("🗑 Xóa lịch sử");
+    GtkWidget *btn_clear = gtk_button_new_with_label("🗑 Clear History");
     gtk_style_context_add_class(gtk_widget_get_style_context(btn_clear), "btn-secondary");
     g_signal_connect(btn_clear, "clicked", G_CALLBACK(on_btn_clear_history_clicked), gui);
     gtk_box_pack_end(GTK_BOX(act_bar), btn_clear, FALSE, FALSE, 0);
@@ -2834,36 +2986,36 @@ static GtkWidget* create_history_page(GuiDashboard *gui) {
     GtkCellRenderer *renderer = gtk_cell_renderer_text_new();
     GtkTreeViewColumn *col;
 
-    col = gtk_tree_view_column_new_with_attributes("THỜI GIAN", renderer, "text", 0, NULL);
+    col = gtk_tree_view_column_new_with_attributes("TIME", renderer, "text", 0, NULL);
     gtk_tree_view_column_set_resizable(col, TRUE);
     gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
 
-    col = gtk_tree_view_column_new_with_attributes("TÊN TỆP TIN", renderer, "text", 1, NULL);
+    col = gtk_tree_view_column_new_with_attributes("FILENAME", renderer, "text", 1, NULL);
     gtk_tree_view_column_set_resizable(col, TRUE);
-    gtk_tree_view_column_set_min_width(col, 200);
+    gtk_tree_view_column_set_min_width(col, 180);
     gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
 
-    col = gtk_tree_view_column_new_with_attributes("DUNG LƯỢNG", renderer, "text", 2, NULL);
-    gtk_tree_view_column_set_resizable(col, TRUE);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
-
-    col = gtk_tree_view_column_new_with_attributes("CHẾ ĐỘ", renderer, "text", 3, NULL);
+    col = gtk_tree_view_column_new_with_attributes("SIZE", renderer, "text", 2, NULL);
     gtk_tree_view_column_set_resizable(col, TRUE);
     gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
 
-    col = gtk_tree_view_column_new_with_attributes("TRẠNG THÁI KIỂM TOÁN", renderer, "text", 4, NULL);
+    col = gtk_tree_view_column_new_with_attributes("MODE", renderer, "text", 3, NULL);
+    gtk_tree_view_column_set_resizable(col, TRUE);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
+
+    col = gtk_tree_view_column_new_with_attributes("AUDIT STATUS", renderer, "text", 4, NULL);
     gtk_tree_view_column_set_resizable(col, TRUE);
     gtk_tree_view_column_set_min_width(col, 160);
     gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
 
     GtkCellRenderer *sha_renderer = gtk_cell_renderer_text_new();
     g_object_set(sha_renderer, "family", "monospace", NULL);
-    col = gtk_tree_view_column_new_with_attributes("MÃ SHA-256 THỰC TẾ", sha_renderer, "text", 5, NULL);
+    col = gtk_tree_view_column_new_with_attributes("ACTUAL SHA-256 DIGEST", sha_renderer, "text", 5, NULL);
     gtk_tree_view_column_set_resizable(col, TRUE);
-    gtk_tree_view_column_set_min_width(col, 280);
+    gtk_tree_view_column_set_min_width(col, 260);
     gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
 
-    col = gtk_tree_view_column_new_with_attributes("TỐC ĐỘ / THỜI GIAN", renderer, "text", 6, NULL);
+    col = gtk_tree_view_column_new_with_attributes("SPEED / DURATION", renderer, "text", 6, NULL);
     gtk_tree_view_column_set_resizable(col, TRUE);
     gtk_tree_view_append_column(GTK_TREE_VIEW(gui->tree_history), col);
 
@@ -2875,19 +3027,42 @@ static GtkWidget* create_history_page(GuiDashboard *gui) {
 /* =========================================================================
  * THEME ENGINE: TOGGLE BETWEEN JIRA LIGHT AND INDUSTRIAL CARBON DARK
  * ========================================================================= */
+static void update_log_tag_colors(GuiDashboard *gui) {
+    if (!gui || !gui->tag_timestamp) return;
+    if (gui->is_dark_mode) {
+        g_object_set(gui->tag_timestamp,      "foreground", "#94A3B8", NULL);
+        g_object_set(gui->tag_producer,       "foreground", "#58A6FF", NULL);
+        g_object_set(gui->tag_consumer,       "foreground", "#3FB950", NULL);
+        g_object_set(gui->tag_action_enqueue, "foreground", "#F0883E", NULL);
+        g_object_set(gui->tag_action_commit,  "foreground", "#3FB950", NULL);
+        g_object_set(gui->tag_action_race,    "foreground", "#F85149", NULL);
+        g_object_set(gui->tag_action_sys,     "foreground", "#CBD5E1", NULL);
+    } else {
+        g_object_set(gui->tag_timestamp,      "foreground", "#475569", NULL);
+        g_object_set(gui->tag_producer,       "foreground", "#0C66E4", NULL);
+        g_object_set(gui->tag_consumer,       "foreground", "#15803D", NULL);
+        g_object_set(gui->tag_action_enqueue, "foreground", "#B45309", NULL);
+        g_object_set(gui->tag_action_commit,  "foreground", "#15803D", NULL);
+        g_object_set(gui->tag_action_race,    "foreground", "#DC2626", NULL);
+        g_object_set(gui->tag_action_sys,     "foreground", "#334155", NULL);
+    }
+}
+
 void on_btn_theme_toggle_clicked(GtkButton *button, gpointer user_data) {
     GuiDashboard *gui = (GuiDashboard *)user_data;
     gui->is_dark_mode = !gui->is_dark_mode;
 
     if (gui->is_dark_mode) {
-        gtk_button_set_label(button, "☀️ Giao diện: Sáng");
+        gtk_button_set_label(button, "☀️ Theme: Light");
         gtk_css_provider_load_from_data(gui->css_provider, WORKSTATION_CSS_DARK, -1, NULL);
-        app_log(gui->ctx, "THEME", "SWITCH", "Chuyển sang Giao diện Tối (Matte Carbon & Cobalt)");
+        app_log(gui->ctx, "THEME", "SWITCH", "Switched to Dark Mode (Matte Carbon & Cobalt)");
     } else {
-        gtk_button_set_label(button, "🌙 Giao diện: Tối");
+        gtk_button_set_label(button, "🌙 Theme: Dark");
         gtk_css_provider_load_from_data(gui->css_provider, WORKSTATION_CSS_LIGHT, -1, NULL);
-        app_log(gui->ctx, "THEME", "SWITCH", "Chuyển sang Giao diện Sáng (Jira SaaS White-Blue)");
+        app_log(gui->ctx, "THEME", "SWITCH", "Switched to Light Mode (Jira SaaS White-Blue)");
     }
+
+    update_log_tag_colors(gui);
 
     /* Redraw all dynamic Cairo canvases */
     if (gui->drawing_ram_buffer) gtk_widget_queue_draw(gui->drawing_ram_buffer);
@@ -2941,16 +3116,17 @@ static gboolean on_bm_idle_progress_cb(gpointer user_data) {
         gtk_label_set_text(GTK_LABEL(gui->lbl_bm_sync_errors), buf);
 
         if (data->sync_verified && data->sync_errors == 0) {
-            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_sync_integrity), "✔ KHỚP 100% (AN TOÀN)");
+            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_sync_integrity), "✔ 100% MATCH (SAFE)");
             gtk_style_context_remove_class(gtk_widget_get_style_context(gui->lbl_bm_sync_integrity), "badge-corrupted");
             gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_sync_integrity), "badge-verified");
         } else {
-            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_sync_integrity), "✖ SAI LỆCH");
+            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_sync_integrity), "✖ MISMATCH");
             gtk_style_context_remove_class(gtk_widget_get_style_context(gui->lbl_bm_sync_integrity), "badge-verified");
             gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_sync_integrity), "badge-corrupted");
         }
 
         gtk_label_set_text(GTK_LABEL(gui->lbl_bm_sync_sha), data->sync_sha);
+        gtk_widget_set_tooltip_text(gui->lbl_bm_sync_sha, data->sync_sha);
 
     } else if (data->phase == 2) {
         gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(gui->progress_bm), 1.0);
@@ -2966,16 +3142,17 @@ static gboolean on_bm_idle_progress_cb(gpointer user_data) {
         gtk_label_set_text(GTK_LABEL(gui->lbl_bm_unsync_errors), buf);
 
         if (data->unsync_verified && data->unsync_errors == 0) {
-            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_unsync_integrity), "✔ KHỚP 100%");
+            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_unsync_integrity), "✔ 100% MATCH");
             gtk_style_context_remove_class(gtk_widget_get_style_context(gui->lbl_bm_unsync_integrity), "badge-corrupted");
             gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_unsync_integrity), "badge-verified");
         } else {
-            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_unsync_integrity), "✖ HỎNG DỮ LIỆU (DATA RACE DETECTED)");
+            gtk_label_set_text(GTK_LABEL(gui->lbl_bm_unsync_integrity), "✖ CORRUPTED (DATA RACE)");
             gtk_style_context_remove_class(gtk_widget_get_style_context(gui->lbl_bm_unsync_integrity), "badge-verified");
             gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_unsync_integrity), "badge-corrupted");
         }
 
         gtk_label_set_text(GTK_LABEL(gui->lbl_bm_unsync_sha), data->unsync_sha);
+        gtk_widget_set_tooltip_text(gui->lbl_bm_unsync_sha, data->unsync_sha);
 
         gui->bm_has_results = true;
         gui->bm_running = false;
@@ -3014,7 +3191,7 @@ static void* benchmark_runner_worker(void *arg) {
     start_local_http_server(&bm_ctx, source_file, &port);
     probe_remote_target(&bm_ctx, bm_ctx.target_url);
 
-    app_log(gui->ctx, "BENCHMARK", "START", "Khởi chạy Đấu Trường So Sánh Hiệu Năng kép trên tập tin 16 MB...");
+    app_log(gui->ctx, "BENCHMARK", "START", "Starting dual-pass Benchmark Arena on 16 MB dataset...");
 
     /* --- PASS 1: SYNCHRONIZED (MUTEX + SEMAPHORE) --- */
     bm_ctx.sync_mode = SYNC_MODE_SYNCHRONIZED;
@@ -3041,9 +3218,9 @@ static void* benchmark_runner_worker(void *arg) {
     gui->bm_sync_time_val = sync_elapsed;
     gui->bm_sync_speed_val = sync_speed;
 
-    app_log(gui->ctx, "BENCHMARK", "PASS1", "Lượt 1 (Có Khóa): %.3fs, %.2f MB/s, Lỗi: %lu, SHA: %s",
+    app_log(gui->ctx, "BENCHMARK", "PASS1", "Pass 1 (Synchronized): %.3fs, %.2f MB/s, Errors: %lu, SHA: %s",
             sync_elapsed, sync_speed, (unsigned long)bm_ctx.race_corrupted_blocks,
-            bm_ctx.sha256_verified ? "KHỚP 100%" : "SAI LỆCH");
+            bm_ctx.sha256_verified ? "100% MATCH" : "MISMATCH");
 
     BenchmarkProgressData *p1 = (BenchmarkProgressData *)malloc(sizeof(BenchmarkProgressData));
     if (p1) {
@@ -3055,7 +3232,7 @@ static void* benchmark_runner_worker(void *arg) {
         p1->sync_errors = (int)bm_ctx.race_corrupted_blocks;
         strncpy(p1->sync_sha, bm_ctx.actual_sha256, 64);
         p1->sync_sha[64] = '\0';
-        snprintf(p1->status_msg, sizeof(p1->status_msg), "Hoàn thành Lượt 1 (Có Khóa). Đang chạy Lượt 2 (Không Khóa)...");
+        snprintf(p1->status_msg, sizeof(p1->status_msg), "Pass 1 (Synchronized) done. Running Pass 2 (Unsynchronized)...");
         g_idle_add(on_bm_idle_progress_cb, p1);
     }
 
@@ -3091,9 +3268,9 @@ static void* benchmark_runner_worker(void *arg) {
     gui->bm_unsync_time_val = unsync_elapsed;
     gui->bm_unsync_speed_val = unsync_speed;
 
-    app_log(gui->ctx, "BENCHMARK", "PASS2", "Lượt 2 (Không Khóa): %.3fs, %.2f MB/s, Lỗi xung đột: %lu, SHA: %s",
+    app_log(gui->ctx, "BENCHMARK", "PASS2", "Pass 2 (Unsynchronized): %.3fs, %.2f MB/s, Collisions: %lu, SHA: %s",
             unsync_elapsed, unsync_speed, (unsigned long)bm_ctx.race_corrupted_blocks,
-            bm_ctx.sha256_verified ? "KHỚP" : "HỎNG DO DATA RACE");
+            bm_ctx.sha256_verified ? "MATCH" : "CORRUPTED (DATA RACE)");
 
     BenchmarkProgressData *p2 = (BenchmarkProgressData *)malloc(sizeof(BenchmarkProgressData));
     if (p2) {
@@ -3105,7 +3282,7 @@ static void* benchmark_runner_worker(void *arg) {
         p2->unsync_errors = (int)bm_ctx.race_corrupted_blocks;
         strncpy(p2->unsync_sha, bm_ctx.actual_sha256, 64);
         p2->unsync_sha[64] = '\0';
-        snprintf(p2->status_msg, sizeof(p2->status_msg), "Hoàn tất đo kiểm kép! Xem kết quả đối chiếu bên dưới.");
+        snprintf(p2->status_msg, sizeof(p2->status_msg), "Dual-pass benchmark complete! Review the comparison below.");
         g_idle_add(on_bm_idle_progress_cb, p2);
     }
 
@@ -3119,14 +3296,14 @@ void on_btn_run_benchmark_clicked(GtkButton *button, gpointer user_data) {
     GuiDashboard *gui = (GuiDashboard *)user_data;
     if (gui->bm_running) return;
     if (gui->worker_running) {
-        gtk_label_set_text(GTK_LABEL(gui->lbl_bm_status), "⚠ Vui lòng chờ phiên tải ở Trình Tải Đa Luồng hoàn tất trước!");
+        gtk_label_set_text(GTK_LABEL(gui->lbl_bm_status), "⚠ Please wait for the active Transfer Engine download to finish first!");
         return;
     }
 
     gui->bm_running = true;
     gtk_widget_set_sensitive(gui->btn_run_benchmark, FALSE);
     gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(gui->progress_bm), 0.1);
-    gtk_label_set_text(GTK_LABEL(gui->lbl_bm_status), "Đang chuẩn bị dataset kiểm thử 16 MB...");
+    gtk_label_set_text(GTK_LABEL(gui->lbl_bm_status), "Preparing 16 MB benchmark dataset...");
 
     pthread_t tid;
     pthread_create(&tid, NULL, benchmark_runner_worker, gui);
@@ -3159,8 +3336,8 @@ gboolean on_draw_bm_chart(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     if (!gui->bm_has_results) {
         double tr = gui->is_dark_mode ? 0.80 : 0.25;
         pango_draw_text_centered(cr, width / 2.0, height / 2.0,
-            "Liberation Sans, DejaVu Sans, sans-serif Bold 12",
-            "CHƯA CÓ DỮ LIỆU ĐO ĐẠC // NHẤN NÚT [BẮT ĐẦU CHẠY SO SÁNH TỰ ĐỘNG] ĐỂ XEM ĐỒ THỊ TRỰC QUAN",
+            "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5",
+            "NO BENCHMARK DATA YET // CLICK [RUN DUAL-PASS BENCHMARK] TO VISUALIZE RESULTS",
             tr, tr, tr);
         return FALSE;
     }
@@ -3175,71 +3352,75 @@ gboolean on_draw_bm_chart(GtkWidget *widget, cairo_t *cr, gpointer user_data) {
     cairo_stroke(cr);
 
     double title_r = gui->is_dark_mode ? 0.95 : 0.08;
-    pango_draw_text(cr, 20, 14, "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5",
-        "1. THỜI GIAN HOÀN THÀNH (GIÂY - CÀNG THẤP CÀNG NHANH)", title_r, title_r, title_r);
+    pango_draw_text(cr, 20, 14, "Liberation Sans, DejaVu Sans, sans-serif Bold 11",
+        "1. EXECUTION TIME (SECONDS - LOWER IS FASTER)", title_r, title_r, title_r);
 
-    pango_draw_text(cr, mid_x + 20, 14, "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5",
-        "2. TỐC ĐỘ GHI DỮ LIỆU (MB/s - CÀNG CAO CÀNG TỐT)", title_r, title_r, title_r);
+    pango_draw_text(cr, mid_x + 20, 14, "Liberation Sans, DejaVu Sans, sans-serif Bold 11",
+        "2. DISK THROUGHPUT (MB/s - HIGHER IS BETTER)", title_r, title_r, title_r);
 
     double max_t = (gui->bm_sync_time_val > gui->bm_unsync_time_val) ? gui->bm_sync_time_val : gui->bm_unsync_time_val;
     if (max_t <= 0.001) max_t = 1.0;
-    max_t *= 1.30;
+    max_t *= 1.35;
 
     double max_s = (gui->bm_sync_speed_val > gui->bm_unsync_speed_val) ? gui->bm_sync_speed_val : gui->bm_unsync_speed_val;
     if (max_s <= 0.001) max_s = 100.0;
-    max_s *= 1.30;
+    max_s *= 1.35;
 
-    double bar_max_w = (mid_x - 180.0);
+    double bar_max_w = (mid_x - 210.0);
     if (bar_max_w < 60.0) bar_max_w = 60.0;
 
     double lbl_color = gui->is_dark_mode ? 0.90 : 0.12;
+    double gr_r = gui->is_dark_mode ? 0.247 : 0.086, gr_g = gui->is_dark_mode ? 0.725 : 0.639, gr_b = gui->is_dark_mode ? 0.314 : 0.290;
+    double rd_r = gui->is_dark_mode ? 0.973 : 0.863, rd_g = gui->is_dark_mode ? 0.318 : 0.149, rd_b = gui->is_dark_mode ? 0.286 : 0.149;
+    double bl_r = gui->is_dark_mode ? 0.345 : 0.047, bl_g = gui->is_dark_mode ? 0.651 : 0.400, bl_b = gui->is_dark_mode ? 1.000 : 0.894;
+    double am_r = gui->is_dark_mode ? 0.941 : 0.851, am_g = gui->is_dark_mode ? 0.533 : 0.467, am_b = gui->is_dark_mode ? 0.243 : 0.024;
 
     /* --- Left: Time Bars --- */
     /* Sync Time Bar */
     double sync_w = (gui->bm_sync_time_val / max_t) * bar_max_w;
-    cairo_set_source_rgb(cr, 0.086, 0.639, 0.290); /* #16A34A */
-    cairo_rectangle(cr, 115, 42, sync_w, 22);
+    cairo_set_source_rgb(cr, gr_r, gr_g, gr_b);
+    cairo_rectangle(cr, 95, 42, sync_w, 22);
     cairo_fill(cr);
 
-    pango_draw_text(cr, 20, 45, "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5", "Có khóa:", lbl_color, lbl_color, lbl_color);
+    pango_draw_text(cr, 20, 45, "Liberation Sans, DejaVu Sans, sans-serif Bold 11", "Synced:", lbl_color, lbl_color, lbl_color);
 
     char buf[64];
-    snprintf(buf, sizeof(buf), "%.3fs (Khớp SHA-256)", gui->bm_sync_time_val);
-    pango_draw_text(cr, 125 + sync_w, 45, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11.5", buf, 0.086, 0.639, 0.290);
+    snprintf(buf, sizeof(buf), "%.3fs (SHA OK)", gui->bm_sync_time_val);
+    pango_draw_text(cr, 105 + sync_w, 45, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11", buf, gr_r, gr_g, gr_b);
 
     /* Unsync Time Bar */
     double unsync_w = (gui->bm_unsync_time_val / max_t) * bar_max_w;
-    cairo_set_source_rgb(cr, 0.863, 0.149, 0.149); /* #DC2626 */
-    cairo_rectangle(cr, 115, 76, unsync_w, 22);
+    cairo_set_source_rgb(cr, rd_r, rd_g, rd_b);
+    cairo_rectangle(cr, 95, 76, unsync_w, 22);
     cairo_fill(cr);
 
-    pango_draw_text(cr, 20, 79, "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5", "Không khóa:", lbl_color, lbl_color, lbl_color);
+    pango_draw_text(cr, 20, 79, "Liberation Sans, DejaVu Sans, sans-serif Bold 11", "Unsync:", lbl_color, lbl_color, lbl_color);
 
-    snprintf(buf, sizeof(buf), "%.3fs (HỎNG HASH)", gui->bm_unsync_time_val);
-    pango_draw_text(cr, 125 + unsync_w, 79, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11.5", buf, 0.863, 0.149, 0.149);
+    snprintf(buf, sizeof(buf), "%.3fs (CORRUPT)", gui->bm_unsync_time_val);
+    pango_draw_text(cr, 105 + unsync_w, 79, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11", buf, rd_r, rd_g, rd_b);
 
     /* --- Right: Speed Bars --- */
     /* Sync Speed Bar */
     double sync_sw = (gui->bm_sync_speed_val / max_s) * bar_max_w;
-    cairo_set_source_rgb(cr, 0.047, 0.400, 0.894); /* #0C66E4 */
-    cairo_rectangle(cr, mid_x + 125, 42, sync_sw, 22);
+    cairo_set_source_rgb(cr, bl_r, bl_g, bl_b);
+    cairo_rectangle(cr, mid_x + 95, 42, sync_sw, 22);
     cairo_fill(cr);
 
-    pango_draw_text(cr, mid_x + 20, 45, "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5", "Có khóa:", lbl_color, lbl_color, lbl_color);
+    pango_draw_text(cr, mid_x + 20, 45, "Liberation Sans, DejaVu Sans, sans-serif Bold 11", "Synced:", lbl_color, lbl_color, lbl_color);
 
     snprintf(buf, sizeof(buf), "%.1f MB/s", gui->bm_sync_speed_val);
-    pango_draw_text(cr, mid_x + 135 + sync_sw, 45, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11.5", buf, 0.047, 0.400, 0.894);
+    pango_draw_text(cr, mid_x + 105 + sync_sw, 45, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11", buf, bl_r, bl_g, bl_b);
 
     /* Unsync Speed Bar */
     double unsync_sw = (gui->bm_unsync_speed_val / max_s) * bar_max_w;
-    cairo_set_source_rgb(cr, 0.851, 0.467, 0.024); /* #D97706 */
-    cairo_rectangle(cr, mid_x + 125, 76, unsync_sw, 22);
+    cairo_set_source_rgb(cr, am_r, am_g, am_b);
+    cairo_rectangle(cr, mid_x + 95, 76, unsync_sw, 22);
     cairo_fill(cr);
 
-    pango_draw_text(cr, mid_x + 20, 79, "Liberation Sans, DejaVu Sans, sans-serif Bold 11.5", "Không khóa:", lbl_color, lbl_color, lbl_color);
+    pango_draw_text(cr, mid_x + 20, 79, "Liberation Sans, DejaVu Sans, sans-serif Bold 11", "Unsync:", lbl_color, lbl_color, lbl_color);
 
     snprintf(buf, sizeof(buf), "%.1f MB/s", gui->bm_unsync_speed_val);
-    pango_draw_text(cr, mid_x + 135 + unsync_sw, 79, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11.5", buf, 0.851, 0.467, 0.024);
+    pango_draw_text(cr, mid_x + 105 + unsync_sw, 79, "Liberation Mono, DejaVu Sans Mono, monospace Bold 11", buf, am_r, am_g, am_b);
 
     return FALSE;
 }
@@ -3252,13 +3433,15 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
     GtkWidget *header_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
     gtk_box_pack_start(GTK_BOX(bm_box), header_box, FALSE, FALSE, 0);
 
-    GtkWidget *lbl_title = gtk_label_new("ĐẤU TRƯỜNG SO SÁNH HIỆU NĂNG // BENCHMARK ARENA");
+    GtkWidget *lbl_title = gtk_label_new("PERFORMANCE BENCHMARK & COMPARISON ARENA");
     gtk_widget_set_halign(lbl_title, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_title), "bm-header-title");
     gtk_box_pack_start(GTK_BOX(header_box), lbl_title, FALSE, FALSE, 0);
 
-    GtkWidget *lbl_desc = gtk_label_new("Kiểm thử kép tự động trên cùng tập tin 16 MB: Đo lường định lượng sự khác biệt giữa Chế độ Có Khóa (Mutex + Semaphore) và Không Khóa (Data Race).");
+    GtkWidget *lbl_desc = gtk_label_new("Automated dual-pass test on a 16 MB sample: Quantitative comparison between Synchronized (Mutex + Semaphore) and Unsynchronized (Data Race) modes.");
     gtk_widget_set_halign(lbl_desc, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(lbl_desc), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(lbl_desc), 0.0);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_desc), "bm-header-desc");
     gtk_box_pack_start(GTK_BOX(header_box), lbl_desc, FALSE, FALSE, 0);
 
@@ -3266,12 +3449,12 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
     GtkWidget *ctrl_bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
     gtk_box_pack_start(GTK_BOX(bm_box), ctrl_bar, FALSE, FALSE, 0);
 
-    gui->btn_run_benchmark = gtk_button_new_with_label("⚡ BẮT ĐẦU CHẠY SO SÁNH TỰ ĐỘNG (DUAL-PASS)");
+    gui->btn_run_benchmark = gtk_button_new_with_label("⚡ RUN DUAL-PASS BENCHMARK");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_run_benchmark), "btn-primary");
     g_signal_connect(gui->btn_run_benchmark, "clicked", G_CALLBACK(on_btn_run_benchmark_clicked), gui);
     gtk_box_pack_start(GTK_BOX(ctrl_bar), gui->btn_run_benchmark, FALSE, FALSE, 0);
 
-    gui->lbl_bm_status = gtk_label_new("Sẵn sàng kiểm thử 2 chế độ...");
+    gui->lbl_bm_status = gtk_label_new("Ready to benchmark both modes...");
     gtk_widget_set_halign(gui->lbl_bm_status, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_status), "telemetry-key");
     gtk_box_pack_start(GTK_BOX(ctrl_bar), gui->lbl_bm_status, TRUE, TRUE, 0);
@@ -3282,6 +3465,7 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
 
     /* Side-by-side Cards Container */
     GtkWidget *cards_hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_box_set_homogeneous(GTK_BOX(cards_hbox), TRUE);
     gtk_box_pack_start(GTK_BOX(bm_box), cards_hbox, FALSE, FALSE, 0);
 
     /* Card 1: Synchronized Mode */
@@ -3289,7 +3473,7 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
     gtk_style_context_add_class(gtk_widget_get_style_context(card_sync), "bm-card-sync");
     gtk_box_pack_start(GTK_BOX(cards_hbox), card_sync, TRUE, TRUE, 0);
 
-    GtkWidget *lbl_sync_head = gtk_label_new("🟢 CHẾ ĐỘ CÓ KHÓA (MUTEX & SEMAPHORE)");
+    GtkWidget *lbl_sync_head = gtk_label_new("🟢 SYNCHRONIZED MODE (MUTEX & SEMAPHORE)");
     gtk_widget_set_halign(lbl_sync_head, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sync_head), "bm-section-title");
     gtk_box_pack_start(GTK_BOX(card_sync), lbl_sync_head, FALSE, FALSE, 0);
@@ -3307,26 +3491,28 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
     } while(0)
 
     gui->lbl_bm_sync_time = gtk_label_new("-- s");
-    BM_ROW(card_sync, "Thời gian thực thi:", gui->lbl_bm_sync_time);
+    BM_ROW(card_sync, "Execution Time:", gui->lbl_bm_sync_time);
 
     gui->lbl_bm_sync_speed = gtk_label_new("-- MB/s");
-    BM_ROW(card_sync, "Tốc độ trung bình:", gui->lbl_bm_sync_speed);
+    BM_ROW(card_sync, "Average Throughput:", gui->lbl_bm_sync_speed);
 
     gui->lbl_bm_sync_errors = gtk_label_new("0 Blocks");
-    BM_ROW(card_sync, "Số khối bị hỏng (Data Race):", gui->lbl_bm_sync_errors);
+    BM_ROW(card_sync, "Corrupted Blocks (Data Race):", gui->lbl_bm_sync_errors);
 
-    gui->lbl_bm_sync_integrity = gtk_label_new("CHƯA CHẠY");
-    BM_ROW(card_sync, "Trạng thái toàn vẹn SHA-256:", gui->lbl_bm_sync_integrity);
+    gui->lbl_bm_sync_integrity = gtk_label_new("NOT RUN");
+    BM_ROW(card_sync, "SHA-256 Integrity Status:", gui->lbl_bm_sync_integrity);
 
     GtkWidget *sync_sha_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-    GtkWidget *lbl_sync_sha_k = gtk_label_new("Mã băm SHA-256:");
+    GtkWidget *lbl_sync_sha_k = gtk_label_new("SHA-256 Digest:");
     gtk_widget_set_halign(lbl_sync_sha_k, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sync_sha_k), "telemetry-key");
     gtk_box_pack_start(GTK_BOX(sync_sha_box), lbl_sync_sha_k, FALSE, FALSE, 0);
 
     gui->lbl_bm_sync_sha = gtk_label_new("----------------------------------------------------------------");
     gtk_widget_set_halign(gui->lbl_bm_sync_sha, GTK_ALIGN_START);
-    gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_sync_sha), "telemetry-val");
+    gtk_label_set_ellipsize(GTK_LABEL(gui->lbl_bm_sync_sha), PANGO_ELLIPSIZE_MIDDLE);
+    gtk_label_set_max_width_chars(GTK_LABEL(gui->lbl_bm_sync_sha), 42);
+    gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_sync_sha), "sha-mono");
     gtk_box_pack_start(GTK_BOX(sync_sha_box), gui->lbl_bm_sync_sha, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(card_sync), sync_sha_box, FALSE, FALSE, 2);
 
@@ -3335,37 +3521,39 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
     gtk_style_context_add_class(gtk_widget_get_style_context(card_unsync), "bm-card-unsync");
     gtk_box_pack_start(GTK_BOX(cards_hbox), card_unsync, TRUE, TRUE, 0);
 
-    GtkWidget *lbl_unsync_head = gtk_label_new("🔴 CHẾ ĐỘ KHÔNG KHÓA (DATA RACE CONDITION)");
+    GtkWidget *lbl_unsync_head = gtk_label_new("🔴 UNSYNCHRONIZED MODE (DATA RACE CONDITION)");
     gtk_widget_set_halign(lbl_unsync_head, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_unsync_head), "bm-section-title");
     gtk_box_pack_start(GTK_BOX(card_unsync), lbl_unsync_head, FALSE, FALSE, 0);
 
     gui->lbl_bm_unsync_time = gtk_label_new("-- s");
-    BM_ROW(card_unsync, "Thời gian thực thi:", gui->lbl_bm_unsync_time);
+    BM_ROW(card_unsync, "Execution Time:", gui->lbl_bm_unsync_time);
 
     gui->lbl_bm_unsync_speed = gtk_label_new("-- MB/s");
-    BM_ROW(card_unsync, "Tốc độ trung bình:", gui->lbl_bm_unsync_speed);
+    BM_ROW(card_unsync, "Average Throughput:", gui->lbl_bm_unsync_speed);
 
     gui->lbl_bm_unsync_errors = gtk_label_new("0 Blocks");
-    BM_ROW(card_unsync, "Số khối bị hỏng (Data Race):", gui->lbl_bm_unsync_errors);
+    BM_ROW(card_unsync, "Corrupted Blocks (Data Race):", gui->lbl_bm_unsync_errors);
 
-    gui->lbl_bm_unsync_integrity = gtk_label_new("CHƯA CHẠY");
-    BM_ROW(card_unsync, "Trạng thái toàn vẹn SHA-256:", gui->lbl_bm_unsync_integrity);
+    gui->lbl_bm_unsync_integrity = gtk_label_new("NOT RUN");
+    BM_ROW(card_unsync, "SHA-256 Integrity Status:", gui->lbl_bm_unsync_integrity);
 
     GtkWidget *unsync_sha_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-    GtkWidget *lbl_unsync_sha_k = gtk_label_new("Mã băm SHA-256:");
+    GtkWidget *lbl_unsync_sha_k = gtk_label_new("SHA-256 Digest:");
     gtk_widget_set_halign(lbl_unsync_sha_k, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_unsync_sha_k), "telemetry-key");
     gtk_box_pack_start(GTK_BOX(unsync_sha_box), lbl_unsync_sha_k, FALSE, FALSE, 0);
 
     gui->lbl_bm_unsync_sha = gtk_label_new("----------------------------------------------------------------");
     gtk_widget_set_halign(gui->lbl_bm_unsync_sha, GTK_ALIGN_START);
-    gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_unsync_sha), "telemetry-val");
+    gtk_label_set_ellipsize(GTK_LABEL(gui->lbl_bm_unsync_sha), PANGO_ELLIPSIZE_MIDDLE);
+    gtk_label_set_max_width_chars(GTK_LABEL(gui->lbl_bm_unsync_sha), 42);
+    gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_bm_unsync_sha), "sha-mono");
     gtk_box_pack_start(GTK_BOX(unsync_sha_box), gui->lbl_bm_unsync_sha, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(card_unsync), unsync_sha_box, FALSE, FALSE, 2);
 
     /* Comparative Chart Area */
-    GtkWidget *chart_lbl = gtk_label_new("BIỂU ĐỒ TRỰC QUAN SO SÁNH HIỆU NĂNG & TOÀN VẸN (CAIRO 2D ENGINE)");
+    GtkWidget *chart_lbl = gtk_label_new("PERFORMANCE & INTEGRITY COMPARISON CHART (CAIRO 2D ENGINE)");
     gtk_widget_set_halign(chart_lbl, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(chart_lbl), "section-header");
     gtk_box_pack_start(GTK_BOX(bm_box), chart_lbl, FALSE, FALSE, 2);
@@ -3380,17 +3568,21 @@ static GtkWidget* create_benchmark_page(GuiDashboard *gui) {
     gtk_style_context_add_class(gtk_widget_get_style_context(sum_box), "bm-summary-box");
     gtk_box_pack_start(GTK_BOX(bm_box), sum_box, TRUE, TRUE, 0);
 
-    GtkWidget *sum_head = gtk_label_new("💡 KẾT LUẬN & PHÂN TÍCH BẢN CHẤT HỆ THỐNG:");
+    GtkWidget *sum_head = gtk_label_new("💡 SYSTEM ANALYSIS & CONCLUSION:");
     gtk_widget_set_halign(sum_head, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(sum_head), "bm-section-title");
     gtk_box_pack_start(GTK_BOX(sum_box), sum_head, FALSE, FALSE, 0);
 
-    GtkWidget *sum_t1 = gtk_label_new("1. [An Toàn Tuyệt Đối]: Chế độ Có Khóa bảo vệ con trỏ ghi tệp tin bằng Mutex và đồng bộ nạp/rút bằng Semaphore. Dù có chi phí khóa nhỏ, mã băm SHA-256 luôn khớp 100%.");
+    GtkWidget *sum_t1 = gtk_label_new("1. [100% Thread-Safe]: Synchronized mode guards the circular buffer with Mutex and coordinates Producer/Consumer slots via POSIX Semaphores. Despite minimal lock overhead, the SHA-256 digest matches 100%.");
     gtk_widget_set_halign(sum_t1, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(sum_t1), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(sum_t1), 0.0);
     gtk_box_pack_start(GTK_BOX(sum_box), sum_t1, FALSE, FALSE, 2);
 
-    GtkWidget *sum_t2 = gtk_label_new("2. [Thảm Họa Dữ Liệu]: Chế độ Không Khóa cho phép nhiều Consumer gọi lseek()/write() đồng thời mà không khóa. Tốc độ có thể tương đương hoặc nhanh hơn vài phần trăm nhưng gây xung đột ghi đè, làm hỏng hoàn toàn tệp.");
+    GtkWidget *sum_t2 = gtk_label_new("2. [Data Corruption]: Unsynchronized mode allows concurrent Consumers to call lseek()/write() without locks. While throughput appears slightly higher, overwrite collisions corrupt the output file.");
     gtk_widget_set_halign(sum_t2, GTK_ALIGN_START);
+    gtk_label_set_line_wrap(GTK_LABEL(sum_t2), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(sum_t2), 0.0);
     gtk_box_pack_start(GTK_BOX(sum_box), sum_t2, FALSE, FALSE, 2);
 
     return bm_box;
@@ -3403,6 +3595,7 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
     gtk_init(&argc, &argv);
 
     gui->ctx = ctx;
+    gui->worker_thread_created = false;
     gui->worker_running = false;
     gui->auto_tune_enabled = true;
     gui->last_rendered_log_count = 0;
@@ -3498,16 +3691,16 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
 
     gui->entry_url = gtk_entry_new();
     gtk_widget_set_size_request(gui->entry_url, 260, 28);
-    gtk_entry_set_placeholder_text(GTK_ENTRY(gui->entry_url), "Dán URL tải về (HTTP/HTTPS) hoặc nhấn [TỰ SINH FILE TEST]");
+    gtk_entry_set_placeholder_text(GTK_ENTRY(gui->entry_url), "Paste HTTP/HTTPS download URL or click [TEST OFFLINE]");
     gtk_box_pack_start(GTK_BOX(row1), gui->entry_url, TRUE, TRUE, 0);
     g_signal_connect(gui->entry_url, "changed", G_CALLBACK(on_entry_url_changed), gui);
 
-    gui->btn_test_offline = gtk_button_new_with_label("🧪 TỰ SINH FILE TEST");
+    gui->btn_test_offline = gtk_button_new_with_label("🧪 TEST OFFLINE");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_test_offline), "btn-steel");
     g_signal_connect(gui->btn_test_offline, "clicked", G_CALLBACK(on_btn_test_offline_clicked), gui);
     gtk_box_pack_start(GTK_BOX(row1), gui->btn_test_offline, FALSE, FALSE, 0);
 
-    gui->btn_auto_tune = gtk_toggle_button_new_with_label("⚡ AUTO-TUNE [BẬT]");
+    gui->btn_auto_tune = gtk_toggle_button_new_with_label("⚡ AUTO-TUNE [ON]");
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(gui->btn_auto_tune), TRUE);
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_auto_tune), "btn-auto-on");
     g_signal_connect(gui->btn_auto_tune, "toggled", G_CALLBACK(on_btn_auto_tune_toggled), gui);
@@ -3516,17 +3709,17 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
     GtkWidget *sep_act = gtk_separator_new(GTK_ORIENTATION_VERTICAL);
     gtk_box_pack_start(GTK_BOX(row1), sep_act, FALSE, FALSE, 4);
 
-    gui->btn_start = gtk_button_new_with_label("▶ BẮT ĐẦU TẢI");
+    gui->btn_start = gtk_button_new_with_label("▶ START");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_start), "btn-primary");
     g_signal_connect(gui->btn_start, "clicked", G_CALLBACK(on_btn_start_clicked), gui);
     gtk_box_pack_start(GTK_BOX(row1), gui->btn_start, FALSE, FALSE, 0);
 
-    gui->btn_pause = gtk_button_new_with_label("⏸ TẠM DỪNG");
+    gui->btn_pause = gtk_button_new_with_label("⏸ PAUSE");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_pause), "btn-pause");
     g_signal_connect(gui->btn_pause, "clicked", G_CALLBACK(on_btn_pause_clicked), gui);
     gtk_box_pack_start(GTK_BOX(row1), gui->btn_pause, FALSE, FALSE, 0);
 
-    gui->btn_reset = gtk_button_new_with_label("🔄 ĐẶT LẠI");
+    gui->btn_reset = gtk_button_new_with_label("🔄 RESET");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->btn_reset), "btn-reset");
     g_signal_connect(gui->btn_reset, "clicked", G_CALLBACK(on_btn_reset_clicked), gui);
     gtk_box_pack_start(GTK_BOX(row1), gui->btn_reset, FALSE, FALSE, 0);
@@ -3554,7 +3747,7 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
     GtkWidget *sep_sync = gtk_separator_new(GTK_ORIENTATION_VERTICAL);
     gtk_box_pack_start(GTK_BOX(row2), sep_sync, FALSE, FALSE, 4);
 
-    GtkWidget *lbl_sync_title = gtk_label_new("CHẾ ĐỘ ĐỒNG BỘ:");
+    GtkWidget *lbl_sync_title = gtk_label_new("SYNC MODE:");
     gtk_style_context_add_class(gtk_widget_get_style_context(lbl_sync_title), "section-header");
     gtk_box_pack_start(GTK_BOX(row2), lbl_sync_title, FALSE, FALSE, 0);
 
@@ -3563,7 +3756,7 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
     g_signal_connect(gui->switch_sync_mode, "state-set", G_CALLBACK(on_switch_sync_toggled), gui);
     gtk_box_pack_start(GTK_BOX(row2), gui->switch_sync_mode, FALSE, FALSE, 0);
 
-    gui->lbl_sync_mode = gtk_label_new("● ĐÃ BẬT MUTEX & SEMAPHORE (AN TOÀN)");
+    gui->lbl_sync_mode = gtk_label_new("● SYNCHRONIZED (MUTEX & SEMAPHORE)");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_sync_mode), "mode-synced");
     gtk_box_pack_start(GTK_BOX(row2), gui->lbl_sync_mode, FALSE, FALSE, 0);
 
@@ -3571,7 +3764,7 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
     GtkWidget *row2_spacer = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_box_pack_start(GTK_BOX(row2), row2_spacer, TRUE, TRUE, 0);
 
-    gui->lbl_source_badge = gtk_label_new("[ CHƯA CHỌN TỆP ]");
+    gui->lbl_source_badge = gtk_label_new("[ NO TARGET ]");
     gtk_style_context_add_class(gtk_widget_get_style_context(gui->lbl_source_badge), "badge-idle");
     gtk_box_pack_end(GTK_BOX(row2), gui->lbl_source_badge, FALSE, FALSE, 0);
 
@@ -3711,7 +3904,7 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
     gtk_box_pack_start(GTK_BOX(workspace_box), lbl_cairo_top, FALSE, FALSE, 0);
 
     gui->drawing_ram_buffer = gtk_drawing_area_new();
-    gtk_widget_set_size_request(gui->drawing_ram_buffer, -1, 105);
+    gtk_widget_set_size_request(gui->drawing_ram_buffer, -1, 122);
     gtk_widget_set_has_tooltip(gui->drawing_ram_buffer, TRUE);
     gtk_widget_add_events(gui->drawing_ram_buffer, GDK_POINTER_MOTION_MASK);
     g_signal_connect(gui->drawing_ram_buffer, "query-tooltip", G_CALLBACK(on_query_tooltip_ram_buffer), gui);
@@ -3784,19 +3977,20 @@ int gui_dashboard_create(GuiDashboard *gui, AppContext *ctx, int argc, char **ar
 
     /* Setup Text Tags for Syntax Highlighting (Jira / Atlassian Tokens) */
     gui->tag_timestamp = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_timestamp",
-        "foreground", "#64748B", NULL);
+        "foreground", "#475569", NULL);
     gui->tag_producer = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_producer",
         "foreground", "#0C66E4", "weight", PANGO_WEIGHT_BOLD, NULL);
     gui->tag_consumer = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_consumer",
-        "foreground", "#16A34A", "weight", PANGO_WEIGHT_BOLD, NULL);
+        "foreground", "#15803D", "weight", PANGO_WEIGHT_BOLD, NULL);
     gui->tag_action_enqueue = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_action_enqueue",
-        "foreground", "#D97706", NULL);
+        "foreground", "#B45309", NULL);
     gui->tag_action_commit = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_action_commit",
-        "foreground", "#16A34A", "weight", PANGO_WEIGHT_BOLD, NULL);
+        "foreground", "#15803D", "weight", PANGO_WEIGHT_BOLD, NULL);
     gui->tag_action_race = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_action_race",
         "foreground", "#DC2626", "weight", PANGO_WEIGHT_BOLD, NULL);
     gui->tag_action_sys = gtk_text_buffer_create_tag(gui->text_buffer_logs, "tag_action_sys",
-        "foreground", "#475569", NULL);
+        "foreground", "#334155", NULL);
+    update_log_tag_colors(gui);
 
     /* =====================================================================
      * PAGE 2: DOWNLOAD HISTORY & AUDIT VIEW
